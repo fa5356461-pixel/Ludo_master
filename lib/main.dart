@@ -1,5 +1,6 @@
 
 import 'dart:math';
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 void main() => runApp(const LudoMaster());
@@ -296,7 +297,7 @@ class HomePage extends StatelessWidget {
                       title: 'PRACTICE',
                       subtitle: 'Learn the classic Ludo rules',
                       accent: const Color(0xFF73D7FF),
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GamePage())),
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GamePage(practiceMode: true))),
                     ),
                     const Spacer(),
                     const Text('NO CASH GAMES • JUST CLASSIC LUDO', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
@@ -386,7 +387,8 @@ class _LobbyPatternPainter extends CustomPainter {
 }
 
 class GamePage extends StatefulWidget {
-  const GamePage({super.key});
+  final bool practiceMode;
+  const GamePage({super.key, this.practiceMode = false});
   @override
   State<GamePage> createState() => _GamePageState();
 }
@@ -394,6 +396,61 @@ class GamePage extends StatefulWidget {
 class _GamePageState extends State<GamePage> {
   final LudoGame game = LudoGame();
   String message = 'RED: Roll the dice';
+  bool botTurnScheduled = false;
+
+  bool get isBotTurn => widget.practiceMode && game.turn != 0 && !game.finished;
+
+  void scheduleBotTurn() {
+    if (!isBotTurn || botTurnScheduled || !mounted) return;
+    botTurnScheduled = true;
+    Future.delayed(const Duration(milliseconds: 650), () {
+      botTurnScheduled = false;
+      if (!mounted || !isBotTurn) return;
+      final bot = game.turn;
+      final value = game.roll();
+      if (game.legalMoves.isEmpty) {
+        game.passTurn();
+        setState(() { message = value == 6 && game.consecutiveSixes == 0
+          ? '${playerNames[bot]} lost the turn after three sixes.'
+          : '${playerNames[bot]} has no move.'; });
+        scheduleBotTurn();
+        return;
+      }
+      final moves = List<int>.from(game.legalMoves);
+      moves.sort((a, b) => botMoveScore(bot, b).compareTo(botMoveScore(bot, a)));
+      final chosen = moves.first;
+      final captured = game.move(chosen);
+      setState(() {
+        message = game.finished ? '${playerNames[game.winner!]} WINS!' :
+          captured ? '${playerNames[bot]} captured a token!' :
+          game.turn == bot ? '${playerNames[bot]} gets another turn.' :
+          'YOUR TURN: Roll the dice';
+      });
+      scheduleBotTurn();
+    });
+  }
+
+  int botMoveScore(int player, int tokenIndex) {
+    final token = game.players[player].tokens[tokenIndex];
+    final old = token.progress;
+    final next = old == -1 ? 0 : old + (game.dice ?? 0);
+    var score = next * 2;
+    if (old == -1) score += 25;
+    if (next == 56) score += 1000;
+    if (next >= 0 && next <= 50) {
+      final cell = (offsets[player] + next) % 52;
+      if (!safeCells.contains(cell)) {
+        for (var p = 0; p < 4; p++) {
+          if (p == player) continue;
+          for (final enemy in game.players[p].tokens) {
+            if (enemy.progress >= 0 && enemy.progress <= 50 &&
+                (offsets[p] + enemy.progress) % 52 == cell) score += 80;
+          }
+        }
+      }
+    }
+    return score;
+  }
 
   void rollDice() {
     if (game.finished || game.rolled) return;
@@ -433,7 +490,7 @@ class _GamePageState extends State<GamePage> {
   }
 
   void resetGame() {
-    setState(() { game.reset(); message = 'RED: Roll the dice'; });
+    setState(() { game.reset(); botTurnScheduled = false; message = 'RED: Roll the dice'; });
   }
 
   Widget playerCard(int index) {
@@ -457,7 +514,7 @@ class _GamePageState extends State<GamePage> {
           ), child: Center(child: Text(playerNames[index][0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)))),
           const SizedBox(width: 7),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(playerNames[index], maxLines: 1, overflow: TextOverflow.ellipsis,
+            Text(widget.practiceMode && index > 0 ? '${playerNames[index]} CPU' : playerNames[index], maxLines: 1, overflow: TextOverflow.ellipsis,
               style: TextStyle(color: playerColors[index], fontSize: 10, fontWeight: FontWeight.w900)),
             Text('$completed / 4 HOME', style: const TextStyle(color: Colors.white70, fontSize: 9)),
           ])),
@@ -475,7 +532,7 @@ class _GamePageState extends State<GamePage> {
         backgroundColor: const Color(0xFF164A9B),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const Text('LUDO MASTER', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+        title: Text(widget.practiceMode ? 'PRACTICE MODE' : 'LUDO MASTER', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
         actions: [
           IconButton(onPressed: resetGame, icon: const Icon(Icons.refresh_rounded, color: gold), tooltip: 'New game'),
         ],

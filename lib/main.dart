@@ -58,8 +58,6 @@ class LudoGame {
   int? dice;
   bool rolled = false;
   bool finished = false;
-  bool lastRollSkipped = false;
-  int sixCount = 0;
   int? winner;
 
   Player get current => players[turn];
@@ -85,24 +83,8 @@ class LudoGame {
   int roll() {
     if (rolled || finished) return dice ?? 1;
 
-    lastRollSkipped = false;
-
     final value = random.nextInt(6) + 1;
     diceValues[turn] = value;
-
-    if (value == 6) {
-      sixCount++;
-
-      if (sixCount == 3) {
-        lastRollSkipped = true;
-        dice = null;
-        rolled = false;
-        nextTurn();
-        return value;
-      }
-    } else {
-      sixCount = 0;
-    }
 
     dice = value;
     rolled = true;
@@ -129,7 +111,7 @@ class LudoGame {
       winner = turn;
     }
 
-    final extraTurn = dice == 6 || captured || reachedHome;
+    final extraTurn = dice == 6;
 
     dice = null;
     rolled = false;
@@ -176,7 +158,6 @@ class LudoGame {
 
   void nextTurn() {
     turn = (turn + 1) % 4;
-    sixCount = 0;
   }
 
   void reset() {
@@ -192,7 +173,6 @@ class LudoGame {
     dice = null;
     rolled = false;
     finished = false;
-    lastRollSkipped = false;
     sixCount = 0;
     winner = null;
   }
@@ -308,9 +288,7 @@ class _GamePageState extends State<GamePage> {
     final value = game.roll();
 
     setState(() {
-      if (game.lastRollSkipped) {
-        message = '${playerNames[player]} rolled three sixes. Turn skipped.';
-      } else if (game.legalMoves.isEmpty) {
+      if (game.legalMoves.isEmpty) {
         message = '${playerNames[player]} rolled $value. No legal move.';
         game.passTurn();
         message += ' ${playerNames[game.turn]} plays.';

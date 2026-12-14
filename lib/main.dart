@@ -425,7 +425,10 @@ class _GamePageState extends State<GamePage> {
 
     setState(() {
       if (game.legalMoves.isEmpty) {
-        message = '${playerNames[player]} rolled $value. No legal move.';
+        final thirdSix = value == 6 && game.consecutiveSixes >= 3;
+        message = thirdSix
+            ? '${playerNames[player]} rolled the third six. Turn forfeited.'
+            : '${playerNames[player]} rolled $value. No legal move.';
         game.passTurn();
         message += game.turn == player
             ? ' ${playerNames[player]} gets another turn.'

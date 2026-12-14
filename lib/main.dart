@@ -56,6 +56,7 @@ class LudoGame {
 
   int turn = 0;
   int? dice;
+  int consecutiveSixes = 0;
   bool rolled = false;
   bool finished = false;
   int? winner;
@@ -86,6 +87,7 @@ class LudoGame {
     final value = random.nextInt(6) + 1;
     diceValues[turn] = value;
 
+    consecutiveSixes = value == 6 ? consecutiveSixes + 1 : 0;
     dice = value;
     rolled = true;
     return value;
@@ -112,7 +114,9 @@ class LudoGame {
       winner = turn;
     }
 
-    final extraTurn = dice == 6;
+    final reachedHome = token.progress == 56;
+    final extraTurn = dice == 6 || captured || reachedHome;
+    if (consecutiveSixes >= 3) consecutiveSixes = 0;
 
     dice = null;
     rolled = false;
@@ -154,10 +158,16 @@ class LudoGame {
   void passTurn() {
     if (!rolled || dice == null || finished) return;
 
-    final extraTurn = dice == 6;
+    final thirdSixPenalty = dice == 6 && consecutiveSixes >= 3;
+    final extraTurn = dice == 6 && !thirdSixPenalty;
     dice = null;
     rolled = false;
-    if (!extraTurn) nextTurn();
+    if (thirdSixPenalty) {
+      consecutiveSixes = 0;
+      nextTurn();
+    } else if (!extraTurn) {
+      nextTurn();
+    }
   }
 
   void nextTurn() {
@@ -175,6 +185,7 @@ class LudoGame {
 
     turn = 0;
     dice = null;
+    consecutiveSixes = 0;
     rolled = false;
     finished = false;
     winner = null;

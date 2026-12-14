@@ -144,7 +144,11 @@ exports.rollDice = onCall({enforceAppCheck:true}, async request => {
     const {ref,room}=await loadRoom(code,tx);
     const actionRef=ref.collection("actions").doc(actionId);
     const previous=await tx.get(actionRef);
-    if(previous.exists) return previous.data().result;
+    if(previous.exists) {
+      const receipt=previous.data();
+      if(receipt.uid!==uid || receipt.type!=="roll") throw new HttpsError("permission-denied","Action ID already used.");
+      return receipt.result;
+    }
     if(room.status!=="playing" || seatOf(room,uid)!==room.turn) throw new HttpsError("permission-denied","It is not your turn.");
     if(room.dice!==null) throw new HttpsError("failed-precondition","A roll is already pending.");
     const value=crypto.randomInt(1,7);
@@ -175,7 +179,11 @@ exports.moveToken = onCall({enforceAppCheck:true}, async request => {
     const {ref,room}=await loadRoom(code,tx);
     const actionRef=ref.collection("actions").doc(actionId);
     const previous=await tx.get(actionRef);
-    if(previous.exists) return previous.data().result;
+    if(previous.exists) {
+      const receipt=previous.data();
+      if(receipt.uid!==uid || receipt.type!=="move") throw new HttpsError("permission-denied","Action ID already used.");
+      return receipt.result;
+    }
     if(room.status!=="playing" || seatOf(room,uid)!==room.turn) throw new HttpsError("permission-denied","It is not your turn.");
     if(!Number.isInteger(room.dice)) throw new HttpsError("failed-precondition","Roll the dice first.");
     const moves=legalMoves(room,room.dice);

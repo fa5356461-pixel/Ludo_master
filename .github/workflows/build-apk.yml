@@ -26,6 +26,9 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Run game rules tests
+        run: flutter test
+
       - name: Build APK
         run: flutter build apk --release
 

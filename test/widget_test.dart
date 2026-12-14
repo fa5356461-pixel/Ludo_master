@@ -12,13 +12,14 @@ void main() {
     await tester.pumpWidget(const LudoMaster());
     expect(find.text('LUDO'), findsOneWidget);
     expect(find.text('MASTER'), findsOneWidget);
-    expect(find.text('PLAY GAME'), findsOneWidget);
+    expect(find.text('PLAY WITH FRIENDS'), findsOneWidget);
+    expect(find.text('PRACTICE'), findsOneWidget);
 
-    await tester.tap(find.text('PLAY GAME'));
+    await tester.tap(find.text('PLAY WITH FRIENDS'));
     await tester.pumpAndSettle();
 
-    expect(find.text('RED PLAYER TURN'), findsOneWidget);
-    expect(find.text('Tap your dice to roll, then tap a legal token.'),
-        findsOneWidget);
+    expect(find.text('RED: Roll the dice'), findsOneWidget);
+    expect(find.text('RED'), findsWidgets);
+    expect(find.text('ROLL YOUR DICE  •  TAP A GLOWING TOKEN TO MOVE'), findsOneWidget);
   });
 }

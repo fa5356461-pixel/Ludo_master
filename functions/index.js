@@ -141,8 +141,12 @@ exports.rollDice = onCall({enforceAppCheck:true}, async request => {
     if(moves.length===0) {
       const penalty=value===6 && room.consecutiveSixes>=3;
       room.dice=null;
-      if(penalty) room.consecutiveSixes=0;
-      else if(value!==6) room.turn=(room.turn+1)%4;
+      if(penalty) {
+        room.consecutiveSixes=0;
+        room.turn=(room.turn+1)%4;
+      } else if(value!==6) {
+        room.turn=(room.turn+1)%4;
+      }
     }
     room.version++; room.updatedAt=FieldValue.serverTimestamp(); tx.set(ref,room);
     return {value,legalMoves:moves,state:publicRoom(room)};

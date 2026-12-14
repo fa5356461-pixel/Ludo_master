@@ -216,179 +216,92 @@ class LudoMaster extends StatelessWidget {
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  void _openPractice(BuildContext context) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => const GamePage()));
-  }
-
-  void _showOnlineInfo(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF172B57),
-        title: const Text('PLAY WITH FRIENDS', style: TextStyle(color: gold)),
-        content: const Text(
-          'Online rooms will be available after the game server is connected. '
-          'Practice mode is ready to play offline.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('GOT IT', style: TextStyle(color: gold)),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: DecoratedBox(
+      body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF1768C5), Color(0xFF123D91), Color(0xFF101F62)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF164A9B), Color(0xFF102E70), Color(0xFF091B49)],
           ),
         ),
         child: Stack(
           children: [
             const Positioned.fill(child: CustomPaint(painter: _LobbyPatternPainter())),
             SafeArea(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
-                    child: Row(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
+                child: Column(
+                  children: [
+                    Row(
                       children: [
                         Container(
-                          width: 42,
-                          height: 42,
+                          width: 46, height: 46,
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: const Color(0xFF0B2D70),
-                            border: Border.all(color: gold, width: 2),
+                            color: Colors.white.withOpacity(.12),
+                            borderRadius: BorderRadius.circular(15),
+                            border: Border.all(color: Colors.white24),
                           ),
-                          child: const Icon(Icons.person_rounded, color: Colors.white, size: 25),
+                          child: const Icon(Icons.casino_rounded, color: gold, size: 29),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 11),
                         const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('PLAYER', style: TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1.5)),
-                              Text('Ludo Champion', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                              Text('LUDO MASTER', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.5, fontSize: 17)),
+                              Text('CLASSIC BOARD • 4 PLAYERS', style: TextStyle(color: Colors.white60, fontSize: 9, letterSpacing: 1.2)),
                             ],
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF0B367E),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: gold, width: 1.5),
-                          ),
-                          child: const Row(
-                            children: [
-                              Icon(Icons.monetization_on_rounded, color: Color(0xFFFFD34E), size: 21),
-                              SizedBox(width: 6),
-                              Text('1,500', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
-                              SizedBox(width: 5),
-                              Icon(Icons.add_circle, color: gold, size: 18),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        _roundLobbyIcon(Icons.notifications_none_rounded),
+                        _LobbyIconButton(icon: Icons.help_outline_rounded, onTap: () {
+                          showDialog<void>(context: context, builder: (_) => AlertDialog(
+                            backgroundColor: const Color(0xFF172C5B),
+                            title: const Text('How to play', style: TextStyle(color: gold)),
+                            content: const Text('Roll a six to bring a token out of base. Move all four tokens to the center to win. Safe squares protect tokens from capture.', style: TextStyle(color: Colors.white)),
+                            actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('GOT IT'))],
+                          ));
+                        }),
                       ],
                     ),
-                  ),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final compact = constraints.maxHeight < 620;
-                        return SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(minHeight: constraints.maxHeight - 26),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                const SizedBox(height: 8),
-                                Transform.rotate(
-                                  angle: -0.035,
-                                  child: Container(
-                                    width: compact ? 190 : 236,
-                                    height: compact ? 150 : 190,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF071D50),
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: const Color(0xFFFFC94A), width: 4),
-                                      boxShadow: const [
-                                        BoxShadow(color: Colors.black45, blurRadius: 24, offset: Offset(0, 12)),
-                                      ],
-                                    ),
-                                    padding: const EdgeInsets.all(9),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: CustomPaint(
-                                        painter: BoardPainter(LudoGame()),
-                                        child: const SizedBox.expand(),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                const Text(
-                                  'LUDO MASTER',
-                                  style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 3, shadows: [Shadow(color: Colors.black54, blurRadius: 9, offset: Offset(0, 3))]),
-                                ),
-                                const Text(
-                                  'ROLL THE DICE • RULE THE BOARD',
-                                  style: TextStyle(color: Color(0xFFFFD96A), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.7),
-                                ),
-                                const SizedBox(height: 18),
-                                _lobbyModeCard(
-                                  icon: Icons.people_alt_rounded,
-                                  title: 'PLAY WITH FRIENDS',
-                                  subtitle: 'Create a room and invite your friends',
-                                  color: const Color(0xFFFFC928),
-                                  onTap: () => _showOnlineInfo(context),
-                                ),
-                                const SizedBox(height: 12),
-                                _lobbyModeCard(
-                                  icon: Icons.emoji_events_rounded,
-                                  title: 'PRACTICE',
-                                  subtitle: 'Play classic Ludo on this device',
-                                  color: const Color(0xFFFFA52E),
-                                  onTap: () => _openPractice(context),
-                                ),
-                                const SizedBox(height: 12),
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: 52,
-                                  child: OutlinedButton.icon(
-                                    onPressed: () => _openPractice(context),
-                                    icon: const Icon(Icons.casino_rounded),
-                                    label: const Text('PLAY GAME', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.8)),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.white,
-                                      side: const BorderSide(color: Colors.white70, width: 1.4),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 14),
-                                const Text('CLASSIC FOUR-PLAYER LUDO', style: TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1.8)),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
+                    const Spacer(),
+                    Container(
+                      width: 176, height: 176,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const RadialGradient(colors: [Color(0x66FFD76A), Color(0x001B4C9A)]),
+                        boxShadow: [BoxShadow(color: gold.withOpacity(.15), blurRadius: 40, spreadRadius: 8)],
+                      ),
+                      child: const Center(child: Icon(Icons.casino_rounded, color: Color(0xFFFFE6A0), size: 112)),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                    const Text('LUDO', style: TextStyle(color: Colors.white, fontSize: 47, fontWeight: FontWeight.w900, letterSpacing: 8, height: 1)),
+                    const Text('MASTER', style: TextStyle(color: gold, fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 7)),
+                    const SizedBox(height: 12),
+                    const Text('ROLL THE DICE. RULE THE BOARD.', textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 2.1, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 30),
+                    _LobbyModeCard(
+                      icon: Icons.people_alt_rounded,
+                      title: 'PLAY WITH FRIENDS',
+                      subtitle: 'Local pass-and-play for up to 4 players',
+                      accent: const Color(0xFFFFD66B),
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GamePage())),
+                    ),
+                    const SizedBox(height: 14),
+                    _LobbyModeCard(
+                      icon: Icons.emoji_events_rounded,
+                      title: 'PRACTICE',
+                      subtitle: 'Learn the classic Ludo rules',
+                      accent: const Color(0xFF73D7FF),
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GamePage())),
+                    ),
+                    const Spacer(),
+                    const Text('NO CASH GAMES • JUST CLASSIC LUDO', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
+                  ],
+                ),
               ),
             ),
           ],
@@ -396,56 +309,58 @@ class HomePage extends StatelessWidget {
       ),
     );
   }
+}
 
-  static Widget _roundLobbyIcon(IconData icon) => Container(
-    width: 38,
-    height: 38,
-    decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B367E), border: Border.all(color: gold, width: 1.5)),
-    child: Icon(icon, color: const Color(0xFFFFD34E), size: 21),
+class _LobbyIconButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _LobbyIconButton({required this.icon, required this.onTap});
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(30),
+    child: Container(
+      width: 42, height: 42,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF09265C), border: Border.all(color: gold, width: 2)),
+      child: Icon(icon, color: gold),
+    ),
   );
+}
 
-  static Widget _lobbyModeCard({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Color color,
-    required VoidCallback onTap,
-  }) => Material(
+class _LobbyModeCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color accent;
+  final VoidCallback onTap;
+  const _LobbyModeCard({required this.icon, required this.title, required this.subtitle, required this.accent, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Material(
     color: Colors.transparent,
     child: InkWell(
-      borderRadius: BorderRadius.circular(18),
       onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
       child: Ink(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 17),
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [color, const Color(0xFFFFE17A)]),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white70, width: 1.5),
-          boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 12, offset: Offset(0, 5))],
+          borderRadius: BorderRadius.circular(20),
+          gradient: const LinearGradient(colors: [Color(0xFF2866BD), Color(0xFF123D86)]),
+          border: Border.all(color: accent.withOpacity(.8), width: 1.5),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(.25), blurRadius: 13, offset: const Offset(0, 6))],
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(color: Colors.white.withOpacity(0.28), borderRadius: BorderRadius.circular(13)),
-              child: Icon(icon, color: const Color(0xFF633B00), size: 30),
-            ),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(color: Color(0xFF372000), fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 0.5)),
-                  const SizedBox(height: 3),
-                  Text(subtitle, style: const TextStyle(color: Color(0xFF694817), fontSize: 10, fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF633B00), size: 17),
-          ],
-        ),
+        child: Row(children: [
+          Container(width: 58, height: 58, decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(colors: [accent, accent.withOpacity(.65)]),
+          ), child: Icon(icon, color: const Color(0xFF17356B), size: 34)),
+          const SizedBox(width: 15),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: .8)),
+            const SizedBox(height: 5),
+            Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          ])),
+          const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 28),
+        ]),
       ),
     ),
   );
@@ -453,36 +368,25 @@ class HomePage extends StatelessWidget {
 
 class _LobbyPatternPainter extends CustomPainter {
   const _LobbyPatternPainter();
-
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withOpacity(0.035);
-    const step = 42.0;
-    for (double y = 0; y < size.height + step; y += step) {
-      for (double x = 0; x < size.width + step; x += step) {
+    final paint = Paint()..color = Colors.white.withOpacity(.035);
+    const step = 46.0;
+    for (double y = -step; y < size.height + step; y += step) {
+      for (double x = -step; x < size.width + step; x += step) {
         final path = Path()
-          ..moveTo(x, y - step / 2)
-          ..lineTo(x + step / 2, y)
-          ..lineTo(x, y + step / 2)
-          ..lineTo(x - step / 2, y)
-          ..close();
+          ..moveTo(x, y - step / 2)..lineTo(x + step / 2, y)
+          ..lineTo(x, y + step / 2)..lineTo(x - step / 2, y)..close();
         canvas.drawPath(path, paint);
       }
     }
-    final glow = Paint()
-      ..shader = RadialGradient(
-        colors: [const Color(0xFF65B5FF).withOpacity(0.20), Colors.transparent],
-      ).createShader(Rect.fromCircle(center: Offset(size.width / 2, size.height * 0.34), radius: size.width * 0.8));
-    canvas.drawRect(Offset.zero & size, glow);
   }
-
   @override
   bool shouldRepaint(covariant _LobbyPatternPainter oldDelegate) => false;
 }
 
 class GamePage extends StatefulWidget {
   const GamePage({super.key});
-
   @override
   State<GamePage> createState() => _GamePageState();
 }
@@ -493,10 +397,8 @@ class _GamePageState extends State<GamePage> {
 
   void rollDice() {
     if (game.finished || game.rolled) return;
-
     final player = game.turn;
     final value = game.roll();
-
     setState(() {
       if (game.legalMoves.isEmpty) {
         final thirdSix = value == 6 && game.consecutiveSixes >= 3;
@@ -508,18 +410,15 @@ class _GamePageState extends State<GamePage> {
             ? ' ${playerNames[player]} gets another turn.'
             : ' ${playerNames[game.turn]} plays.';
       } else {
-        message = '${playerNames[player]} rolled $value. Tap a token.';
+        message = '${playerNames[player]} rolled $value. Choose a highlighted token.';
       }
     });
   }
 
   void moveToken(int player, int token) {
-    if (player != game.turn || !game.rolled) return;
-    if (!game.legalMoves.contains(token)) return;
-
+    if (player != game.turn || !game.rolled || !game.legalMoves.contains(token)) return;
     final name = playerNames[player];
     final captured = game.move(token);
-
     setState(() {
       if (game.finished) {
         message = '${playerNames[game.winner!]} WINS!';
@@ -534,133 +433,85 @@ class _GamePageState extends State<GamePage> {
   }
 
   void resetGame() {
-    setState(() {
-      game.reset();
-      message = 'RED: Roll the dice';
-    });
+    setState(() { game.reset(); message = 'RED: Roll the dice'; });
+  }
+
+  Widget playerCard(int index) {
+    final active = game.turn == index && !game.finished;
+    final completed = game.players[index].tokens.where((t) => t.finished).length;
+    return Expanded(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? playerColors[index].withOpacity(.22) : const Color(0xFF142D60),
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: active ? gold : Colors.white24, width: active ? 2 : 1),
+          boxShadow: active ? [BoxShadow(color: gold.withOpacity(.15), blurRadius: 12)] : [],
+        ),
+        child: Row(children: [
+          Container(width: 34, height: 34, decoration: BoxDecoration(
+            shape: BoxShape.circle, color: playerColors[index],
+            border: Border.all(color: Colors.white, width: 1.5),
+          ), child: Center(child: Text(playerNames[index][0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)))),
+          const SizedBox(width: 7),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(playerNames[index], maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: playerColors[index], fontSize: 10, fontWeight: FontWeight.w900)),
+            Text('$completed / 4 HOME', style: const TextStyle(color: Colors.white70, fontSize: 9)),
+          ])),
+          if (active) const Icon(Icons.circle, color: gold, size: 8),
+        ]),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF0A1D45),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF111B2D),
-        title: const Text(
-          'LUDO MASTER',
-          style: TextStyle(color: gold, fontWeight: FontWeight.bold),
-        ),
+        backgroundColor: const Color(0xFF164A9B),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        title: const Text('LUDO MASTER', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
         actions: [
-          IconButton(
-            onPressed: resetGame,
-            icon: const Icon(Icons.refresh, color: gold),
-            tooltip: 'New game',
-          ),
+          IconButton(onPressed: resetGame, icon: const Icon(Icons.refresh_rounded, color: gold), tooltip: 'New game'),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            Text(
-              game.finished
-                  ? 'GAME FINISHED'
-                  : '${playerNames[game.turn]} PLAYER TURN',
-              style: const TextStyle(
-                color: gold,
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-                letterSpacing: 1.5,
-              ),
-            ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Color(0xFF1A4E9B), Color(0xFF102B64), Color(0xFF081A40)]),
+        ),
+        child: SafeArea(
+          child: Column(children: [
             const SizedBox(height: 5),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(0), playerCard(1)])),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Container(
+                width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(color: Colors.black.withOpacity(.18), borderRadius: BorderRadius.circular(12)),
+                child: Text(game.finished ? 'GAME FINISHED' : message, textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
               ),
             ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 9),
-              child: Row(
-                children: List.generate(4, (index) {
-                  final active = game.turn == index && !game.finished;
-                  return Expanded(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      padding: const EdgeInsets.symmetric(vertical: 9),
-                      decoration: BoxDecoration(
-                        color: active
-                            ? playerColors[index].withOpacity(0.22)
-                            : const Color(0xFF121D2E),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: active ? playerColors[index] : Colors.white12,
-                          width: active ? 2 : 1,
-                        ),
-                        boxShadow: active
-                            ? [
-                                BoxShadow(
-                                  color: playerColors[index].withOpacity(0.16),
-                                  blurRadius: 10,
-                                )
-                              ]
-                            : [],
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            playerNames[index],
-                            style: TextStyle(
-                              color: playerColors[index],
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.6,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${game.players[index].tokens.where((t) => t.finished).length}/4',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ),
-            const SizedBox(height: 4),
             Expanded(
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: LudoBoard(
-                      game: game,
-                      onRoll: rollDice,
-                      onTokenTap: moveToken,
-                    ),
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  child: AspectRatio(aspectRatio: 1, child: LudoBoard(game: game, onRoll: rollDice, onTokenTap: moveToken)),
                 ),
               ),
             ),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(3), playerCard(2)])),
             const Padding(
-              padding: EdgeInsets.only(bottom: 12),
-              child: Text(
-                'Tap your dice to roll, then tap a legal token.',
-                style: TextStyle(color: Colors.white54, fontSize: 11),
-              ),
+              padding: EdgeInsets.only(top: 5, bottom: 8),
+              child: Text('ROLL YOUR DICE  •  TAP A GLOWING TOKEN TO MOVE', style: TextStyle(color: Colors.white54, fontSize: 8, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
             ),
-          ],
+          ]),
         ),
       ),
     );

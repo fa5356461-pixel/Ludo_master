@@ -604,6 +604,12 @@ class _LudoBoardState extends State<LudoBoard>
   double moveTo = 0;
 
   bool get isMoving => movingToken != null;
+  int? rollingDicePlayer;
+
+  void setDiceRolling(int player, bool rolling) {
+    if (!mounted) return;
+    setState(() => rollingDicePlayer = rolling ? player : null);
+  }
 
   @override
   void initState() {
@@ -658,73 +664,58 @@ class _LudoBoardState extends State<LudoBoard>
         final size = min(constraints.maxWidth, constraints.maxHeight);
         final game = widget.game;
 
+        final boardSize = size * 0.78;
+        final boardInset = (size - boardSize) / 2;
+
         return SizedBox(
           width: size,
           height: size,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: gold, width: 3),
-              borderRadius: BorderRadius.circular(10),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black54,
-                  blurRadius: 15,
-                  offset: Offset(0, 5),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(7),
-              child: Stack(
-                children: [
-                  Positioned.fill(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: boardInset,
+                top: boardInset,
+                width: boardSize,
+                height: boardSize,
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: gold, width: 3),
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black54, blurRadius: 15,
+                          offset: Offset(0, 5)),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(7),
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTapDown: (details) {
                         if (isMoving) return;
-
-                        final cell = size / 15;
+                        final cell = boardSize / 15;
                         final point = details.localPosition;
                         final playerIndex = game.turn;
-
                         double nearest = cell * 0.48;
                         int? selected;
-
                         for (final t in game.legalMoves) {
                           final token = game.players[playerIndex].tokens[t];
-
-                          final center = tokenPosition(
-                            playerIndex,
-                            t,
-                            token.progress.toDouble(),
-                            cell,
-                          );
-
+                          final center = tokenPosition(playerIndex, t,
+                              token.progress.toDouble(), cell);
                           final distance = (point - center).distance;
-
                           if (distance < nearest) {
                             nearest = distance;
                             selected = t;
                           }
                         }
-
                         if (selected == null) return;
-
                         final oldProgress =
                             game.players[playerIndex].tokens[selected].progress;
-
                         widget.onTokenTap(playerIndex, selected);
-
                         final newProgress =
                             game.players[playerIndex].tokens[selected].progress;
-
                         if (newProgress != oldProgress) {
-                          startMove(
-                            playerIndex,
-                            selected,
-                            oldProgress,
-                            newProgress,
-                          );
+                          startMove(playerIndex, selected, oldProgress, newProgress);
                         }
                       },
                       child: CustomPaint(
@@ -734,21 +725,19 @@ class _LudoBoardState extends State<LudoBoard>
                           movingToken: movingToken,
                           moveFrom: moveFrom,
                           moveTo: moveTo,
-                          moveT: Curves.easeInOut
-                              .transform(moveController.value),
+                          moveT: Curves.easeInOut.transform(moveController.value),
                         ),
                         child: const SizedBox.expand(),
                       ),
                     ),
                   ),
-
-                  _positionDice(0, size),
-                  _positionDice(1, size),
-                  _positionDice(2, size),
-                  _positionDice(3, size),
-                ],
+                ),
               ),
-            ),
+              _positionDice(0, size),
+              _positionDice(1, size),
+              _positionDice(2, size),
+              _positionDice(3, size),
+            ],
           ),
         );
       },
@@ -759,12 +748,11 @@ class _LudoBoardState extends State<LudoBoard>
     final game = widget.game;
 
     final positions = [
-      const [0.035, 0.035, -1.0, -1.0],
-      const [-1.0, 0.035, 0.035, -1.0],
-      const [-1.0, -1.0, 0.035, 0.035],
-      const [0.035, -1.0, -1.0, 0.035],
+      const [0.015, 0.015, -1.0, -1.0],
+      const [-1.0, 0.015, 0.015, -1.0],
+      const [-1.0, -1.0, 0.015, 0.015],
+      const [0.015, -1.0, -1.0, 0.015],
     ];
-
     final p = positions[player];
     final active = game.turn == player && !game.finished;
 
@@ -776,9 +764,11 @@ class _LudoBoardState extends State<LudoBoard>
       child: DiceWidget(
         player: player,
         value: game.diceValues[player],
-        enabled: active && !game.rolled && !isMoving,
+        enabled: active && !game.rolled && !isMoving && rollingDicePlayer == null,
+        hideFace: rollingDicePlayer != null && rollingDicePlayer != player,
+        onRollingChanged: (rolling) => setDiceRolling(player, rolling),
         onRoll: widget.onRoll,
-        size: size * 0.145,
+        size: size * 0.155,
       ),
     );
   }
@@ -789,6 +779,8 @@ class DiceWidget extends StatefulWidget {
   final int value;
   final bool enabled;
   final VoidCallback onRoll;
+  final ValueChanged<bool> onRollingChanged;
+  final bool hideFace;
   final double size;
 
   const DiceWidget({
@@ -797,6 +789,8 @@ class DiceWidget extends StatefulWidget {
     required this.value,
     required this.enabled,
     required this.onRoll,
+    required this.onRollingChanged,
+    required this.hideFace,
     required this.size,
   });
 
@@ -829,16 +823,12 @@ class _DiceWidgetState extends State<DiceWidget>
     if (!widget.enabled || rolling) return;
 
     setState(() => rolling = true);
-
+    widget.onRollingChanged(true);
     await controller.forward(from: 0);
-
     if (!mounted) return;
-
     widget.onRoll();
-
-    if (mounted) {
-      setState(() => rolling = false);
-    }
+    widget.onRollingChanged(false);
+    if (mounted) setState(() => rolling = false);
   }
 
   @override
@@ -885,26 +875,26 @@ class _DiceWidgetState extends State<DiceWidget>
                     ),
                   ],
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    FittedBox(
-                      child: Text(
-                        playerNames[widget.player],
-                        style: TextStyle(
-                          color: playerColors[widget.player],
-                          fontWeight: FontWeight.bold,
-                          fontSize: 10,
-                        ),
+                child: widget.hideFace
+                    ? const SizedBox.expand()
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          FittedBox(
+                            child: Text(
+                              playerNames[widget.player],
+                              style: TextStyle(
+                                color: playerColors[widget.player],
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Center(child: DiceFace(value: face)),
+                          ),
+                        ],
                       ),
-                    ),
-                    Expanded(
-                      child: Center(
-                        child: DiceFace(value: face),
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ),
           );

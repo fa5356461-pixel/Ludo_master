@@ -104,8 +104,6 @@ class LudoGame {
     }
 
     final captured = capture(token);
-    final reachedHome = token.progress == 56;
-
     if (player.tokens.every((t) => t.finished)) {
       finished = true;
       winner = turn;
@@ -173,7 +171,6 @@ class LudoGame {
     dice = null;
     rolled = false;
     finished = false;
-    sixCount = 0;
     winner = null;
   }
 }

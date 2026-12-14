@@ -26,6 +26,9 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Analyze Dart and Flutter code
+        run: flutter analyze --fatal-infos
+
       - name: Run game tests
         run: flutter test
 

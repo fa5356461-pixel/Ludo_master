@@ -67,10 +67,10 @@ function seatOf(room, uid) { return room.players.findIndex(p=>p.uid===uid); }
 
 exports.claimBossRole = onCall({secrets:[BOSS_BOOTSTRAP_SECRET], enforceAppCheck:true}, async request => {
   const uid = requireUser(request);
-  const supplied = String(request.data?.bootstrapSecret || "");
-  const expected = BOSS_BOOTSTRAP_SECRET.value();
-  if (!expected || supplied.length !== expected.length ||
-      !crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))) {
+  const supplied = Buffer.from(String(request.data?.bootstrapSecret || ""), "utf8");
+  const expected = Buffer.from(BOSS_BOOTSTRAP_SECRET.value() || "", "utf8");
+  if (expected.length === 0 || supplied.length !== expected.length ||
+      !crypto.timingSafeEqual(supplied, expected)) {
     throw new HttpsError("permission-denied", "Owner verification failed.");
   }
   const marker = db.collection("system").doc("bossOwner");
@@ -79,7 +79,11 @@ exports.claimBossRole = onCall({secrets:[BOSS_BOOTSTRAP_SECRET], enforceAppCheck
     if (snap.exists && snap.data().uid !== uid) throw new HttpsError("already-exists", "Boss owner is already enrolled.");
     tx.set(marker,{uid,createdAt:FieldValue.serverTimestamp()},{merge:true});
   });
-  await getAuth().setCustomUserClaims(uid,{boss:true});
+  const user = await getAuth().getUser(uid);
+  await getAuth().setCustomUserClaims(uid, {
+    ...(user.customClaims || {}),
+    boss: true,
+  });
   return {success:true};
 });
 

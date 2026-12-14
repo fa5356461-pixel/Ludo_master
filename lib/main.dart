@@ -664,7 +664,7 @@ class _LudoBoardState extends State<LudoBoard>
         final size = min(constraints.maxWidth, constraints.maxHeight);
         final game = widget.game;
 
-        final boardSize = size * 0.78;
+        final boardSize = size * 0.76;
         final boardInset = (size - boardSize) / 2;
 
         return SizedBox(
@@ -768,7 +768,7 @@ class _LudoBoardState extends State<LudoBoard>
         hideFace: rollingDicePlayer != null && rollingDicePlayer != player,
         onRollingChanged: (rolling) => setDiceRolling(player, rolling),
         onRoll: widget.onRoll,
-        size: size * 0.155,
+        size: size * 0.105,
       ),
     );
   }

@@ -1,0 +1,39 @@
+name: Deploy Ludo Master Backend
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "functions/**"
+      - "firebase.json"
+      - "firestore.rules"
+      - ".github/workflows/deploy-firebase.yml"
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Authenticate Firebase deploy
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || (echo "Missing FIREBASE_SERVICE_ACCOUNT secret" && exit 1)
+          echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+      - name: Install function dependencies
+        working-directory: functions
+        run: npm install
+      - name: Deploy backend and database rules
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          BOSS_BOOTSTRAP_SECRET: ${{ secrets.BOSS_BOOTSTRAP_SECRET }}
+        run: |
+          test -n "$FIREBASE_PROJECT_ID" || (echo "Missing FIREBASE_PROJECT_ID secret" && exit 1)
+          test -n "$BOSS_BOOTSTRAP_SECRET" || (echo "Missing BOSS_BOOTSTRAP_SECRET secret" && exit 1)
+          npx firebase-tools functions:secrets:set BOSS_BOOTSTRAP_SECRET --project "$FIREBASE_PROJECT_ID" --data "$BOSS_BOOTSTRAP_SECRET"
+          firebase deploy --only functions,firestore:rules --project "$FIREBASE_PROJECT_ID" --non-interactive

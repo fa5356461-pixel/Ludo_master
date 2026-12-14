@@ -81,7 +81,7 @@ void main() {
     test('a six grants another turn even when no token can move', () {
       final game = LudoGame();
       for (final token in game.players[0].tokens) {
-        token.progress = 54;
+        token.progress = 56;
       }
       game.rolled = true;
       game.dice = 6;

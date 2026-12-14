@@ -487,6 +487,63 @@ class _GamePageState extends State<GamePage> {
                 style: const TextStyle(color: Colors.white70),
               ),
             ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 9),
+              child: Row(
+                children: List.generate(4, (index) {
+                  final active = game.turn == index && !game.finished;
+                  return Expanded(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      decoration: BoxDecoration(
+                        color: active
+                            ? playerColors[index].withOpacity(0.22)
+                            : const Color(0xFF121D2E),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: active ? playerColors[index] : Colors.white12,
+                          width: active ? 2 : 1,
+                        ),
+                        boxShadow: active
+                            ? [
+                                BoxShadow(
+                                  color: playerColors[index].withOpacity(0.16),
+                                  blurRadius: 10,
+                                )
+                              ]
+                            : [],
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            playerNames[index],
+                            style: TextStyle(
+                              color: playerColors[index],
+                              fontSize: 10,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${game.players[index].tokens.where((t) => t.finished).length}/4',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+            const SizedBox(height: 4),
             Expanded(
               child: Center(
                 child: Padding(

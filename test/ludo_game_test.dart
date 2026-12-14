@@ -1,0 +1,81 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo_master/main.dart';
+
+void main() {
+  group('Ludo rules', () {
+    test('a token can leave base only on six and six keeps the turn', () {
+      final game = LudoGame();
+      game.rolled = true;
+      game.dice = 5;
+      expect(game.legalMoves, isEmpty);
+
+      game.rolled = true;
+      game.dice = 6;
+      expect(game.legalMoves, contains(0));
+      expect(game.move(0), isFalse);
+      expect(game.players[0].tokens[0].progress, 0);
+      expect(game.turn, 0);
+      expect(game.rolled, isFalse);
+    });
+
+    test('a capture returns opponent token to base without bonus turn', () {
+      final game = LudoGame();
+      game.players[0].tokens[0].progress = 4;
+      game.players[1].tokens[0].progress = 44;
+      game.rolled = true;
+      game.dice = 1;
+
+      expect(game.move(0), isTrue);
+      expect(game.players[1].tokens[0].progress, -1);
+      expect(game.turn, 1);
+    });
+
+    test('safe cells protect opponent tokens', () {
+      final game = LudoGame();
+      game.players[0].tokens[0].progress = 7;
+      game.players[1].tokens[0].progress = 47;
+      game.rolled = true;
+      game.dice = 1;
+
+      expect(game.move(0), isFalse);
+      expect(game.players[1].tokens[0].progress, 47);
+      expect(game.turn, 1);
+    });
+
+    test('a move cannot overshoot the final home cell', () {
+      final game = LudoGame();
+      game.players[0].tokens[0].progress = 54;
+      game.rolled = true;
+      game.dice = 3;
+      expect(game.legalMoves, isEmpty);
+    });
+
+    test('the game ends when all four tokens reach 56', () {
+      final game = LudoGame();
+      for (var i = 0; i < 4; i++) {
+        game.players[0].tokens[i].progress = 56;
+      }
+      game.players[0].tokens[0].progress = 55;
+      game.rolled = true;
+      game.dice = 1;
+
+      expect(game.move(0), isFalse);
+      expect(game.finished, isTrue);
+      expect(game.winner, 0);
+    });
+
+    test('a third consecutive six is not a special penalty', () {
+      final game = LudoGame();
+      for (var i = 0; i < 2; i++) {
+        game.rolled = true;
+        game.dice = 6;
+        game.move(i);
+      }
+      game.rolled = true;
+      game.dice = 6;
+      expect(game.legalMoves, isNotEmpty);
+      expect(game.move(2), isFalse);
+      expect(game.turn, 0);
+    });
+  });
+}

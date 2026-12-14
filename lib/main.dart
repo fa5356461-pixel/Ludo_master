@@ -65,6 +65,7 @@ class LudoGame {
 
   List<int> get legalMoves {
     if (!rolled || dice == null || finished) return [];
+    if (dice == 6 && consecutiveSixes >= 3) return [];
 
     final result = <int>[];
 

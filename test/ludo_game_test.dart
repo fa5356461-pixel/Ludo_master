@@ -77,5 +77,33 @@ void main() {
       expect(game.move(2), isFalse);
       expect(game.turn, 0);
     });
+
+    test('a six grants another turn even when no token can move', () {
+      final game = LudoGame();
+      game.players[0].tokens[0].progress = 54;
+      game.rolled = true;
+      game.dice = 6;
+
+      expect(game.legalMoves, isEmpty);
+      game.passTurn();
+
+      expect(game.turn, 0);
+      expect(game.rolled, isFalse);
+      expect(game.dice, isNull);
+    });
+
+    test('a non-six with no legal move passes to the next player', () {
+      final game = LudoGame();
+      game.players[0].tokens[0].progress = 54;
+      game.rolled = true;
+      game.dice = 5;
+
+      expect(game.legalMoves, isEmpty);
+      game.passTurn();
+
+      expect(game.turn, 1);
+      expect(game.rolled, isFalse);
+      expect(game.dice, isNull);
+    });
   });
 }

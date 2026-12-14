@@ -839,7 +839,11 @@ class _DiceWidgetState extends State<DiceWidget>
 
     setState(() => rolling = true);
     widget.onRollingChanged(true);
-    await controller.forward(from: 0);
+    try {
+      await controller.forward(from: 0);
+    } on TickerCanceled {
+      return;
+    }
     if (!mounted) return;
     widget.onRoll();
     widget.onRollingChanged(false);

@@ -107,5 +107,40 @@ void main() {
       expect(game.rolled, isFalse);
       expect(game.dice, isNull);
     });
+
+    test('invalid token indices and actions without a roll are rejected', () {
+      final game = LudoGame();
+      expect(game.move(-1), isFalse);
+      expect(game.move(4), isFalse);
+      expect(game.players[0].tokens.every((t) => t.progress == -1), isTrue);
+      expect(game.turn, 0);
+    });
+
+    test('pass turn is ignored unless a valid roll is pending', () {
+      final game = LudoGame();
+      game.passTurn();
+      expect(game.turn, 0);
+      expect(game.rolled, isFalse);
+
+      game.rolled = true;
+      game.dice = 2;
+      game.passTurn();
+      expect(game.turn, 1);
+      expect(game.dice, isNull);
+      expect(game.rolled, isFalse);
+    });
+
+    test('completed game rejects further movement and turn passing', () {
+      final game = LudoGame();
+      game.finished = true;
+      game.winner = 0;
+      game.rolled = true;
+      game.dice = 6;
+
+      expect(game.move(0), isFalse);
+      game.passTurn();
+      expect(game.turn, 0);
+      expect(game.winner, 0);
+    });
   });
 }

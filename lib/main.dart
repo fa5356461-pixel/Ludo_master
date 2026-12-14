@@ -216,194 +216,268 @@ class LudoMaster extends StatelessWidget {
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
+  void _openPractice(BuildContext context) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const GamePage()));
+  }
+
+  void _showOnlineInfo(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF172B57),
+        title: const Text('PLAY WITH FRIENDS', style: TextStyle(color: gold)),
+        content: const Text(
+          'Online rooms will be available after the game server is connected. '
+          'Practice mode is ready to play offline.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('GOT IT', style: TextStyle(color: gold)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
+      body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF243B55), Color(0xFF101827), Color(0xFF050912)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF1768C5), Color(0xFF123D91), Color(0xFF101F62)],
           ),
         ),
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Positioned(
-                top: 42,
-                left: -65,
-                child: _glowCircle(190, const Color(0xFF1976D2)),
-              ),
-              Positioned(
-                right: -75,
-                bottom: 90,
-                child: _glowCircle(210, const Color(0xFFD4AF37)),
-              ),
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 116,
-                        height: 116,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFFE9A6), Color(0xFFB8860B)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: gold.withOpacity(0.28),
-                              blurRadius: 35,
-                              spreadRadius: 3,
-                            ),
-                          ],
-                        ),
-                        child: const Icon(Icons.casino_rounded,
-                            color: Color(0xFF111827), size: 66),
-                      ),
-                      const SizedBox(height: 28),
-                      const Text(
-                        'LUDO',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 43,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 9,
-                          height: 1,
-                        ),
-                      ),
-                      const Text(
-                        'MASTER',
-                        style: TextStyle(
-                          color: gold,
-                          fontSize: 29,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 8,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'ROLL THE DICE. RULE THE BOARD.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white60,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 2.4,
-                        ),
-                      ),
-                      const SizedBox(height: 42),
-                      Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.06),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(color: Colors.white12),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            _feature(Icons.people_alt_rounded, '4 PLAYERS'),
-                            _feature(Icons.casino_rounded, 'CLASSIC LUDO'),
-                            _feature(Icons.stars_rounded, '4 TOKENS'),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 34),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 58,
-                        child: DecoratedBox(
+        child: Stack(
+          children: [
+            const Positioned.fill(child: CustomPaint(painter: _LobbyPatternPainter())),
+            SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFFFE7A0), Color(0xFFD4AF37)],
-                            ),
-                            borderRadius: BorderRadius.circular(17),
-                            boxShadow: [
-                              BoxShadow(
-                                color: gold.withOpacity(0.25),
-                                blurRadius: 18,
-                                offset: const Offset(0, 7),
-                              ),
+                            shape: BoxShape.circle,
+                            color: const Color(0xFF0B2D70),
+                            border: Border.all(color: gold, width: 2),
+                          ),
+                          child: const Icon(Icons.person_rounded, color: Colors.white, size: 25),
+                        ),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('PLAYER', style: TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1.5)),
+                              Text('Ludo Champion', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
                             ],
                           ),
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                              foregroundColor: const Color(0xFF101827),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(17),
-                              ),
-                            ),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const GamePage(),
-                                ),
-                              );
-                            },
-                            child: const Text(
-                              'PLAY GAME',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 2.2,
-                              ),
-                            ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0B367E),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: gold, width: 1.5),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(Icons.monetization_on_rounded, color: Color(0xFFFFD34E), size: 21),
+                              SizedBox(width: 6),
+                              Text('1,500', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                              SizedBox(width: 5),
+                              Icon(Icons.add_circle, color: gold, size: 18),
+                            ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 18),
-                      const Text(
-                        'A CLASSIC GAME FOR EVERYONE',
-                        style: TextStyle(
-                          color: Colors.white38,
-                          fontSize: 9,
-                          letterSpacing: 1.8,
-                        ),
-                      ),
-                    ],
+                        const SizedBox(width: 9),
+                        _roundLobbyIcon(Icons.notifications_none_rounded),
+                      ],
+                    ),
                   ),
-                ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final compact = constraints.maxHeight < 620;
+                        return SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: constraints.maxHeight - 26),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                const SizedBox(height: 8),
+                                Transform.rotate(
+                                  angle: -0.035,
+                                  child: Container(
+                                    width: compact ? 190 : 236,
+                                    height: compact ? 150 : 190,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF071D50),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: const Color(0xFFFFC94A), width: 4),
+                                      boxShadow: const [
+                                        BoxShadow(color: Colors.black45, blurRadius: 24, offset: Offset(0, 12)),
+                                      ],
+                                    ),
+                                    padding: const EdgeInsets.all(9),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: CustomPaint(
+                                        painter: BoardPainter(LudoGame()),
+                                        child: const SizedBox.expand(),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                const Text(
+                                  'LUDO MASTER',
+                                  style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 3, shadows: [Shadow(color: Colors.black54, blurRadius: 9, offset: Offset(0, 3))]),
+                                ),
+                                const Text(
+                                  'ROLL THE DICE • RULE THE BOARD',
+                                  style: TextStyle(color: Color(0xFFFFD96A), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.7),
+                                ),
+                                const SizedBox(height: 18),
+                                _lobbyModeCard(
+                                  icon: Icons.people_alt_rounded,
+                                  title: 'PLAY WITH FRIENDS',
+                                  subtitle: 'Create a room and invite your friends',
+                                  color: const Color(0xFFFFC928),
+                                  onTap: () => _showOnlineInfo(context),
+                                ),
+                                const SizedBox(height: 12),
+                                _lobbyModeCard(
+                                  icon: Icons.emoji_events_rounded,
+                                  title: 'PRACTICE',
+                                  subtitle: 'Play classic Ludo on this device',
+                                  color: const Color(0xFFFFA52E),
+                                  onTap: () => _openPractice(context),
+                                ),
+                                const SizedBox(height: 12),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 52,
+                                  child: OutlinedButton.icon(
+                                    onPressed: () => _openPractice(context),
+                                    icon: const Icon(Icons.casino_rounded),
+                                    label: const Text('PLAY GAME', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.8)),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      side: const BorderSide(color: Colors.white70, width: 1.4),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                const Text('CLASSIC FOUR-PLAYER LUDO', style: TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1.8)),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  static Widget _glowCircle(double size, Color color) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color.withOpacity(0.08),
-        ),
-      );
+  static Widget _roundLobbyIcon(IconData icon) => Container(
+    width: 38,
+    height: 38,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0B367E), border: Border.all(color: gold, width: 1.5)),
+    child: Icon(icon, color: const Color(0xFFFFD34E), size: 21),
+  );
 
-  static Widget _feature(IconData icon, String label) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: gold, size: 22),
-          const SizedBox(height: 7),
-          Text(label,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 8,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.7,
-              )),
-        ],
-      );
+  static Widget _lobbyModeCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Ink(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [color, const Color(0xFFFFE17A)]),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white70, width: 1.5),
+          boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 12, offset: Offset(0, 5))],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(color: Colors.white.withOpacity(0.28), borderRadius: BorderRadius.circular(13)),
+              child: Icon(icon, color: const Color(0xFF633B00), size: 30),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(color: Color(0xFF372000), fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 0.5)),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: const TextStyle(color: Color(0xFF694817), fontSize: 10, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF633B00), size: 17),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _LobbyPatternPainter extends CustomPainter {
+  const _LobbyPatternPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.white.withOpacity(0.035);
+    const step = 42.0;
+    for (double y = 0; y < size.height + step; y += step) {
+      for (double x = 0; x < size.width + step; x += step) {
+        final path = Path()
+          ..moveTo(x, y - step / 2)
+          ..lineTo(x + step / 2, y)
+          ..lineTo(x, y + step / 2)
+          ..lineTo(x - step / 2, y)
+          ..close();
+        canvas.drawPath(path, paint);
+      }
+    }
+    final glow = Paint()
+      ..shader = RadialGradient(
+        colors: [const Color(0xFF65B5FF).withOpacity(0.20), Colors.transparent],
+      ).createShader(Rect.fromCircle(center: Offset(size.width / 2, size.height * 0.34), radius: size.width * 0.8));
+    canvas.drawRect(Offset.zero & size, glow);
+  }
+
+  @override
+  bool shouldRepaint(covariant _LobbyPatternPainter oldDelegate) => false;
 }
 
 class GamePage extends StatefulWidget {

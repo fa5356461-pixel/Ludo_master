@@ -28,6 +28,12 @@ function cleanCode(value) {
   if (!ROOM_CODE.test(code)) throw new HttpsError("invalid-argument", "Invalid room code.");
   return code;
 }
+function cleanActionId(value) {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{16,80}$/.test(value)) {
+    throw new HttpsError("invalid-argument", "A valid unique actionId is required.");
+  }
+  return value;
+}
 function freshState() {
   return { turn: 0, dice: null, consecutiveSixes: 0, status: "waiting",
     players: [], tokens: Array.from({length:4}, () => [-1,-1,-1,-1]), winner: null,
@@ -133,9 +139,12 @@ exports.getRoom = onCall({enforceAppCheck:true}, async request => {
 });
 
 exports.rollDice = onCall({enforceAppCheck:true}, async request => {
-  const uid=requireUser(request), code=cleanCode(request.data?.code);
+  const uid=requireUser(request), code=cleanCode(request.data?.code), actionId=cleanActionId(request.data?.actionId);
   return db.runTransaction(async tx=>{
     const {ref,room}=await loadRoom(code,tx);
+    const actionRef=ref.collection("actions").doc(actionId);
+    const previous=await tx.get(actionRef);
+    if(previous.exists) return previous.data().result;
     if(room.status!=="playing" || seatOf(room,uid)!==room.turn) throw new HttpsError("permission-denied","It is not your turn.");
     if(room.dice!==null) throw new HttpsError("failed-precondition","A roll is already pending.");
     const value=crypto.randomInt(1,7);
@@ -153,15 +162,20 @@ exports.rollDice = onCall({enforceAppCheck:true}, async request => {
       }
     }
     room.version++; room.updatedAt=FieldValue.serverTimestamp(); tx.set(ref,room);
-    return {value,legalMoves:moves,state:publicRoom(room)};
+    const result={value,legalMoves:moves,state:publicRoom(room)};
+    tx.create(actionRef,{uid,type:"roll",result,createdAt:FieldValue.serverTimestamp()});
+    return result;
   });
 });
 
 exports.moveToken = onCall({enforceAppCheck:true}, async request => {
-  const uid=requireUser(request), code=cleanCode(request.data?.code), token=request.data?.token;
+  const uid=requireUser(request), code=cleanCode(request.data?.code), token=request.data?.token, actionId=cleanActionId(request.data?.actionId);
   if(!Number.isInteger(token) || token<0 || token>3) throw new HttpsError("invalid-argument","Invalid token.");
   return db.runTransaction(async tx=>{
     const {ref,room}=await loadRoom(code,tx);
+    const actionRef=ref.collection("actions").doc(actionId);
+    const previous=await tx.get(actionRef);
+    if(previous.exists) return previous.data().result;
     if(room.status!=="playing" || seatOf(room,uid)!==room.turn) throw new HttpsError("permission-denied","It is not your turn.");
     if(!Number.isInteger(room.dice)) throw new HttpsError("failed-precondition","Roll the dice first.");
     const moves=legalMoves(room,room.dice);
@@ -176,7 +190,9 @@ exports.moveToken = onCall({enforceAppCheck:true}, async request => {
     else if(value!==6 && !captured && next!==56) room.turn=(room.turn+1)%4;
     if(room.consecutiveSixes>=3) room.consecutiveSixes=0;
     room.version++; room.updatedAt=FieldValue.serverTimestamp(); tx.set(ref,room);
-    return {captured,winner:won?player:null,state:publicRoom(room)};
+    const result={captured,winner:won?player:null,state:publicRoom(room)};
+    tx.create(actionRef,{uid,type:"move",result,createdAt:FieldValue.serverTimestamp()});
+    return result;
   });
 });
 

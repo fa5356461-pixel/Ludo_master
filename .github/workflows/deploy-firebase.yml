@@ -35,5 +35,7 @@ jobs:
         run: |
           test -n "$FIREBASE_PROJECT_ID" || (echo "Missing FIREBASE_PROJECT_ID secret" && exit 1)
           test -n "$BOSS_BOOTSTRAP_SECRET" || (echo "Missing BOSS_BOOTSTRAP_SECRET secret" && exit 1)
-          npx firebase-tools functions:secrets:set BOSS_BOOTSTRAP_SECRET --project "$FIREBASE_PROJECT_ID" --data "$BOSS_BOOTSTRAP_SECRET"
+          printf "%s" "$BOSS_BOOTSTRAP_SECRET" > "$RUNNER_TEMP/boss-secret.txt"
+          npx firebase-tools functions:secrets:set BOSS_BOOTSTRAP_SECRET --project "$FIREBASE_PROJECT_ID" --data-file "$RUNNER_TEMP/boss-secret.txt"
+          rm -f "$RUNNER_TEMP/boss-secret.txt"
           firebase deploy --only functions,firestore:rules --project "$FIREBASE_PROJECT_ID" --non-interactive

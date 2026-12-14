@@ -205,58 +205,155 @@ class HomePage extends StatelessWidget {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF101D32), navy],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+            colors: [Color(0xFF243B55), Color(0xFF101827), Color(0xFF050912)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
         ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+        child: SafeArea(
+          child: Stack(
             children: [
-              const Icon(Icons.casino, color: gold, size: 90),
-              const SizedBox(height: 18),
-              const Text(
-                'LUDO MASTER',
-                style: TextStyle(
-                  color: gold,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 3,
-                ),
+              Positioned(
+                top: 42,
+                left: -65,
+                child: _glowCircle(190, const Color(0xFF1976D2)),
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'THE CLASSIC BOARD EXPERIENCE',
-                style: TextStyle(
-                  color: Colors.white54,
-                  letterSpacing: 2,
-                  fontSize: 10,
-                ),
+              Positioned(
+                right: -75,
+                bottom: 90,
+                child: _glowCircle(210, const Color(0xFFD4AF37)),
               ),
-              const SizedBox(height: 42),
-              SizedBox(
-                width: 220,
-                height: 54,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: gold,
-                    foregroundColor: navy,
-                  ),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const GamePage(),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 116,
+                        height: 116,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFFFE9A6), Color(0xFFB8860B)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: gold.withOpacity(0.28),
+                              blurRadius: 35,
+                              spreadRadius: 3,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.casino_rounded,
+                            color: Color(0xFF111827), size: 66),
                       ),
-                    );
-                  },
-                  child: const Text(
-                    'PLAY GAME',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
-                    ),
+                      const SizedBox(height: 28),
+                      const Text(
+                        'LUDO',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 43,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 9,
+                          height: 1,
+                        ),
+                      ),
+                      const Text(
+                        'MASTER',
+                        style: TextStyle(
+                          color: gold,
+                          fontSize: 29,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 8,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'ROLL THE DICE. RULE THE BOARD.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white60,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 2.4,
+                        ),
+                      ),
+                      const SizedBox(height: 42),
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.06),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _feature(Icons.people_alt_rounded, '4 PLAYERS'),
+                            _feature(Icons.casino_rounded, 'CLASSIC LUDO'),
+                            _feature(Icons.stars_rounded, '4 TOKENS'),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 34),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 58,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFFFE7A0), Color(0xFFD4AF37)],
+                            ),
+                            borderRadius: BorderRadius.circular(17),
+                            boxShadow: [
+                              BoxShadow(
+                                color: gold.withOpacity(0.25),
+                                blurRadius: 18,
+                                offset: const Offset(0, 7),
+                              ),
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              foregroundColor: const Color(0xFF101827),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(17),
+                              ),
+                            ),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const GamePage(),
+                                ),
+                              );
+                            },
+                            child: const Text(
+                              'PLAY GAME',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 2.2,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      const Text(
+                        'A CLASSIC GAME FOR EVERYONE',
+                        style: TextStyle(
+                          color: Colors.white38,
+                          fontSize: 9,
+                          letterSpacing: 1.8,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -266,6 +363,30 @@ class HomePage extends StatelessWidget {
       ),
     );
   }
+
+  static Widget _glowCircle(double size, Color color) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color.withOpacity(0.08),
+        ),
+      );
+
+  static Widget _feature(IconData icon, String label) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: gold, size: 22),
+          const SizedBox(height: 7),
+          Text(label,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 8,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.7,
+              )),
+        ],
+      );
 }
 
 class GamePage extends StatefulWidget {

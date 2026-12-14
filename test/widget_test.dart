@@ -1,12 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo_master/main.dart';
 
 void main() {
   testWidgets('home opens a playable Ludo board', (tester) async {
-    await tester.view.setPhysicalSize(const Size(900, 900));
-    await tester.view.setDevicePixelRatio(1);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.physicalSize = const Size(900, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() => tester.view.resetPhysicalSize());
+    addTearDown(() => tester.view.resetDevicePixelRatio());
 
     await tester.pumpWidget(const LudoMaster());
     expect(find.text('LUDO MASTER'), findsOneWidget);

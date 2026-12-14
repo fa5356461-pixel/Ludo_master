@@ -64,17 +64,39 @@ void main() {
       expect(game.winner, 0);
     });
 
-    test('a third consecutive six is not a special penalty', () {
+    test('a third consecutive six forfeits the turn', () {
       final game = LudoGame();
       for (var i = 0; i < 2; i++) {
         game.rolled = true;
         game.dice = 6;
+        game.consecutiveSixes = i + 1;
         game.move(i);
       }
       game.rolled = true;
       game.dice = 6;
-      expect(game.legalMoves, isNotEmpty);
-      expect(game.move(2), isFalse);
+      game.consecutiveSixes = 3;
+      expect(game.legalMoves, isEmpty);
+      game.passTurn();
+      expect(game.turn, 1);
+      expect(game.consecutiveSixes, 0);
+    });
+
+    test('capturing an opponent grants an extra turn', () {
+      final game = LudoGame();
+      game.players[0].tokens[0].progress = 4;
+      game.players[1].tokens[0].progress = 44;
+      game.rolled = true;
+      game.dice = 1;
+      expect(game.move(0), isTrue);
+      expect(game.turn, 0);
+    });
+
+    test('reaching home grants an extra turn', () {
+      final game = LudoGame();
+      game.players[0].tokens[0].progress = 55;
+      game.rolled = true;
+      game.dice = 1;
+      expect(game.move(0), isFalse);
       expect(game.turn, 0);
     });
 

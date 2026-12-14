@@ -92,6 +92,9 @@ class LudoGame {
   }
 
   bool move(int index) {
+    if (!rolled || dice == null || finished || index < 0 || index >= 4) {
+      return false;
+    }
     if (!legalMoves.contains(index)) return false;
 
     final player = current;
@@ -149,6 +152,8 @@ class LudoGame {
   }
 
   void passTurn() {
+    if (!rolled || dice == null || finished) return;
+
     final extraTurn = dice == 6;
     dice = null;
     rolled = false;

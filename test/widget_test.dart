@@ -22,4 +22,20 @@ void main() {
     expect(find.text('RED'), findsWidgets);
     expect(find.text('ROLL YOUR DICE  •  TAP A GLOWING TOKEN TO MOVE'), findsOneWidget);
   });
+
+  testWidgets('practice mode identifies CPU opponents and opens board', (tester) async {
+    tester.view.physicalSize = const Size(900, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() => tester.view.resetPhysicalSize());
+    addTearDown(() => tester.view.resetDevicePixelRatio());
+
+    await tester.pumpWidget(const LudoMaster());
+    await tester.tap(find.text('PRACTICE'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PRACTICE MODE'), findsOneWidget);
+    expect(find.text('BLUE CPU'), findsOneWidget);
+    expect(find.text('YELLOW CPU'), findsOneWidget);
+    expect(find.text('GREEN CPU'), findsOneWidget);
+  });
 }

@@ -1250,6 +1250,26 @@ class BoardPainter extends CustomPainter {
           pos = tokenPosition(p, t, token.progress.toDouble(), s);
         }
 
+        if (!game.finished &&
+            p == game.turn &&
+            game.legalMoves.contains(t)) {
+          canvas.drawCircle(
+            pos,
+            s * 0.43,
+            Paint()
+              ..color = gold.withOpacity(0.18)
+              ..style = PaintingStyle.fill,
+          );
+          canvas.drawCircle(
+            pos,
+            s * 0.43,
+            Paint()
+              ..color = gold
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = s * 0.045,
+          );
+        }
+
         canvas.drawCircle(
           pos + Offset(0, s * 0.035),
           s * 0.34,

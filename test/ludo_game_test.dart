@@ -18,7 +18,7 @@ void main() {
       expect(game.rolled, isFalse);
     });
 
-    test('a capture returns opponent token to base without bonus turn', () {
+    test('a capture returns opponent token to base and grants bonus turn', () {
       final game = LudoGame();
       game.players[0].tokens[0].progress = 4;
       game.players[1].tokens[0].progress = 44;
@@ -27,7 +27,7 @@ void main() {
 
       expect(game.move(0), isTrue);
       expect(game.players[1].tokens[0].progress, -1);
-      expect(game.turn, 1);
+      expect(game.turn, 0);
     });
 
     test('safe cells protect opponent tokens', () {

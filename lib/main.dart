@@ -470,6 +470,7 @@ class _GamePageState extends State<GamePage> {
         message = '${playerNames[player]} rolled $value. Choose a highlighted token.';
       }
     });
+    scheduleBotTurn();
   }
 
   void moveToken(int player, int token) {
@@ -487,6 +488,7 @@ class _GamePageState extends State<GamePage> {
         message = '${playerNames[game.turn]}: Roll the dice';
       }
     });
+    scheduleBotTurn();
   }
 
   void resetGame() {

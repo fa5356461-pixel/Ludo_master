@@ -149,9 +149,10 @@ class LudoGame {
   }
 
   void passTurn() {
+    final extraTurn = dice == 6;
     dice = null;
     rolled = false;
-    nextTurn();
+    if (!extraTurn) nextTurn();
   }
 
   void nextTurn() {
@@ -288,7 +289,9 @@ class _GamePageState extends State<GamePage> {
       if (game.legalMoves.isEmpty) {
         message = '${playerNames[player]} rolled $value. No legal move.';
         game.passTurn();
-        message += ' ${playerNames[game.turn]} plays.';
+        message += game.turn == player
+            ? ' ${playerNames[player]} gets another turn.'
+            : ' ${playerNames[game.turn]} plays.';
       } else {
         message = '${playerNames[player]} rolled $value. Tap a token.';
       }

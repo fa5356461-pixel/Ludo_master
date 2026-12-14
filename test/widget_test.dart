@@ -10,13 +10,15 @@ void main() {
     addTearDown(() => tester.view.resetDevicePixelRatio());
 
     await tester.pumpWidget(const LudoMaster());
-    expect(find.text('LUDO MASTER'), findsOneWidget);
+    expect(find.text('LUDO'), findsOneWidget);
+    expect(find.text('MASTER'), findsOneWidget);
     expect(find.text('PLAY GAME'), findsOneWidget);
 
     await tester.tap(find.text('PLAY GAME'));
     await tester.pumpAndSettle();
 
     expect(find.text('RED PLAYER TURN'), findsOneWidget);
-    expect(find.text('Tap your dice to roll, then tap a legal token.'), findsOneWidget);
+    expect(find.text('Tap your dice to roll, then tap a legal token.'),
+        findsOneWidget);
   });
 }

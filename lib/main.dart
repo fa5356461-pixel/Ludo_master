@@ -593,7 +593,10 @@ class _GamePageState extends State<GamePage> {
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
             colors: [Color(0xFF1A4E9B), Color(0xFF102B64), Color(0xFF081A40)]),
         ),
-        child: SafeArea(
+        child: Stack(
+          children: [
+            const Positioned.fill(child: CustomPaint(painter: _LobbyPatternPainter())),
+            SafeArea(
           child: Column(children: [
             const SizedBox(height: 5),
             Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(0), playerCard(3)])),
@@ -620,6 +623,8 @@ class _GamePageState extends State<GamePage> {
               child: Text('ROLL YOUR DICE  •  TAP A GLOWING TOKEN TO MOVE', style: TextStyle(color: Colors.white54, fontSize: 8, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
             ),
           ]),
+            ),
+          ],
         ),
       ),
     );
@@ -1122,23 +1127,11 @@ class BoardPainter extends CustomPainter {
   ) {
     final rect = Rect.fromLTWH(c * s + s * 0.035, r * s + s * 0.035,
         s * 0.93, s * 0.93);
-    final rr = RRect.fromRectAndRadius(rect, Radius.circular(s * 0.09));
-    canvas.drawRRect(rr, Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color.lerp(color, Colors.white, 0.34)!, color,
-          Color.lerp(color, Colors.black, 0.12)!],
-      ).createShader(rect));
-    canvas.drawRRect(rr, Paint()
-      ..color = Colors.white.withOpacity(0.78)
+    canvas.drawRect(rect, Paint()..color = color);
+    canvas.drawRect(rect, Paint()
+      ..color = const Color(0xFF171717)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.035);
-    canvas.drawLine(
-      Offset(rect.left + s * 0.12, rect.top + s * 0.10),
-      Offset(rect.right - s * 0.12, rect.top + s * 0.10),
-      Paint()..color = Colors.white.withOpacity(0.32)..strokeWidth = s * 0.025,
-    );
+      ..strokeWidth = s * 0.045);
   }
 
   void home(
@@ -1150,13 +1143,7 @@ class BoardPainter extends CustomPainter {
   ) {
     final zone = Rect.fromLTWH(col * s, row * s, 6 * s, 6 * s);
     final zoneR = RRect.fromRectAndRadius(zone, Radius.circular(s * 0.20));
-    canvas.drawRRect(zoneR, Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color.lerp(color, Colors.white, 0.22)!, color,
-          Color.lerp(color, Colors.black, 0.24)!],
-      ).createShader(zone));
+    canvas.drawRRect(zoneR, Paint()..color = color);
     canvas.drawRRect(zoneR, Paint()
       ..color = Colors.white.withOpacity(0.82)
       ..style = PaintingStyle.stroke
@@ -1209,20 +1196,13 @@ class BoardPainter extends CustomPainter {
     final stacks = buildTokenStacks(game);
 
     final boardRect = Offset.zero & size;
-    canvas.drawRect(boardRect, Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFFFFDF7), Color(0xFFF4F0E7), Color(0xFFFFFFFF)],
-      ).createShader(boardRect));
-    canvas.drawRect(boardRect.deflate(s * 0.08), Paint()
-      ..color = const Color(0xFFFF8A32)
+    final outer = RRect.fromRectAndRadius(boardRect, Radius.circular(s * 0.34));
+    canvas.drawRRect(outer, Paint()..color = const Color(0xFFFF8A32));
+    canvas.drawRRect(outer.deflate(s * 0.13), Paint()..color = const Color(0xFFFFFDF7));
+    canvas.drawRRect(outer.deflate(s * 0.22), Paint()
+      ..color = const Color(0xFF171717)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.12);
-    canvas.drawRect(boardRect.deflate(s * 0.19), Paint()
-      ..color = Colors.white.withOpacity(0.10)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.025);
+      ..strokeWidth = s * 0.055);
 
     home(canvas, s, 0, 0, playerColors[0]); // Red: top-left
     home(canvas, s, 0, 9, playerColors[3]); // Green: top-right
@@ -1410,19 +1390,9 @@ class BoardPainter extends CustomPainter {
       }
     }
 
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..color = gold
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = s * 0.12,
-    );
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..color = Colors.white.withOpacity(0.55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = s * 0.025,
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(s * 0.34)),
+      Paint()..color = const Color(0xFFFF8A32)..style = PaintingStyle.stroke..strokeWidth = s * 0.13,
     );
   }
 

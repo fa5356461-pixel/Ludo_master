@@ -35,6 +35,55 @@ const route = <List<int>>[
 
 const safeCells = {0, 8, 13, 21, 26, 34, 39, 47};
 
+// Keep tokens readable when multiple players occupy the same track square.
+String stackKeyFor(int player, int progress) {
+  if (progress < 0) return 'yard-$player';
+  if (progress >= 56) return 'home-$player';
+  if (progress <= 50) {
+    return 'track-${(offsets[player] + progress) % 52}';
+  }
+  return 'lane-$player-$progress';
+}
+
+Offset stackOffsetFor(int index, int count, double cell) {
+  const layouts = <int, List<Offset>>{
+    2: [Offset(-0.16, -0.13), Offset(0.16, 0.13)],
+    3: [Offset(-0.16, -0.13), Offset(0.16, -0.13), Offset(0, 0.16)],
+    4: [Offset(-0.16, -0.16), Offset(0.16, -0.16),
+        Offset(-0.16, 0.16), Offset(0.16, 0.16)],
+  };
+  final points = layouts[count];
+  if (points == null || count <= 1) return Offset.zero;
+  final point = points[index % points.length];
+  return Offset(point.dx * cell, point.dy * cell);
+}
+
+Map<String, List<String>> buildTokenStacks(LudoGame game) {
+  final groups = <String, List<String>>{};
+  for (var p = 0; p < 4; p++) {
+    for (var t = 0; t < 4; t++) {
+      final progress = game.players[p].tokens[t].progress;
+      if (progress < 0 || progress >= 56) continue;
+      final key = stackKeyFor(p, progress);
+      groups.putIfAbsent(key, () => <String>[]).add('$p-$t');
+    }
+  }
+  return groups;
+}
+
+Offset tokenStackOffset(
+  Map<String, List<String>> stacks,
+  int player,
+  int token,
+  int progress,
+  double cell,
+) {
+  if (progress < 0 || progress >= 56) return Offset.zero;
+  final group = stacks[stackKeyFor(player, progress)] ?? const <String>[];
+  final index = group.indexOf('$player-$token');
+  return index < 0 ? Offset.zero : stackOffsetFor(index, group.length, cell);
+}
+
 class Token {
   int progress;
   Token({this.progress = -1});
@@ -700,7 +749,9 @@ class _LudoBoardState extends State<LudoBoard>
                         for (final t in game.legalMoves) {
                           final token = game.players[playerIndex].tokens[t];
                           final center = tokenPosition(playerIndex, t,
-                              token.progress.toDouble(), cell);
+                              token.progress.toDouble(), cell) +
+                              tokenStackOffset(buildTokenStacks(game), playerIndex,
+                                  t, token.progress, cell);
                           final distance = (point - center).distance;
                           if (distance < nearest) {
                             nearest = distance;
@@ -1137,6 +1188,7 @@ class BoardPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 15;
+    final stacks = buildTokenStacks(game);
 
     canvas.drawRect(
       Offset.zero & size,
@@ -1237,6 +1289,11 @@ class BoardPainter extends CustomPainter {
         } else {
           pos = tokenPosition(p, t, token.progress.toDouble(), s);
         }
+
+        final shownProgress = p == movingPlayer && t == movingToken
+            ? (moveFrom < 0 ? 0 : (moveFrom + (moveTo - moveFrom) * moveT).round())
+            : token.progress;
+        pos += tokenStackOffset(stacks, p, t, shownProgress, s);
 
         if (!game.finished &&
             p == game.turn &&

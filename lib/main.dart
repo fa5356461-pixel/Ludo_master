@@ -16,7 +16,7 @@ const playerColors = [
 ];
 
 const playerNames = ['RED', 'BLUE', 'YELLOW', 'GREEN'];
-const offsets = [0, 39, 26, 13];
+const offsets = [0, 13, 26, 39];
 
 const route = <List<int>>[
   [6,1],[6,2],[6,3],[6,4],[6,5],

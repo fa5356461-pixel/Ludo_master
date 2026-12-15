@@ -1224,6 +1224,33 @@ class BoardPainter extends CustomPainter {
     }
   }
 
+  void drawStartArrow(Canvas canvas, double s, int row, int col, int direction) {
+    final c = Offset((col + .5) * s, (row + .5) * s);
+    final path = Path();
+    if (direction == 0) {
+      path.moveTo(c.dx - s*.18, c.dy - s*.27);
+      path.lineTo(c.dx + s*.22, c.dy);
+      path.lineTo(c.dx - s*.18, c.dy + s*.27);
+    } else if (direction == 1) {
+      path.moveTo(c.dx - s*.27, c.dy - s*.18);
+      path.lineTo(c.dx, c.dy + s*.22);
+      path.lineTo(c.dx + s*.27, c.dy - s*.18);
+    } else if (direction == 2) {
+      path.moveTo(c.dx + s*.18, c.dy - s*.27);
+      path.lineTo(c.dx - s*.22, c.dy);
+      path.lineTo(c.dx + s*.18, c.dy + s*.27);
+    } else {
+      path.moveTo(c.dx - s*.27, c.dy + s*.18);
+      path.lineTo(c.dx, c.dy - s*.22);
+      path.lineTo(c.dx + s*.27, c.dy + s*.18);
+    }
+    path.close();
+    canvas.drawPath(path, Paint()..color = Colors.white.withOpacity(.92));
+    canvas.drawPath(path, Paint()
+      ..color = const Color(0xFF182235)
+      ..style = PaintingStyle.stroke..strokeWidth = s*.035);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 15;
@@ -1250,9 +1277,11 @@ class BoardPainter extends CustomPainter {
       drawCell(canvas,s,i,7,playerColors[3]);
     }
 
+    const startDirections = [0, 1, 2, 3];
     for (var p=0;p<4;p++) {
       final start=route[offsets[p]];
       drawCell(canvas,s,start[0],start[1],playerColors[p]);
+      drawStartArrow(canvas,s,start[0],start[1],startDirections[p]);
     }
     const starIndexes=[8,21,34,47];
     for (final index in starIndexes) {

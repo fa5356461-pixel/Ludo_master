@@ -1120,16 +1120,24 @@ class BoardPainter extends CustomPainter {
     int c,
     Color color,
   ) {
-    final rect = Rect.fromLTWH(c * s, r * s, s, s);
-
-    canvas.drawRect(rect, Paint()..color = color);
-
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..color = Colors.black26
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.6,
+    final rect = Rect.fromLTWH(c * s + s * 0.035, r * s + s * 0.035,
+        s * 0.93, s * 0.93);
+    final rr = RRect.fromRectAndRadius(rect, Radius.circular(s * 0.09));
+    canvas.drawRRect(rr, Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color.lerp(color, Colors.white, 0.34)!, color,
+          Color.lerp(color, Colors.black, 0.12)!],
+      ).createShader(rect));
+    canvas.drawRRect(rr, Paint()
+      ..color = Colors.white.withOpacity(0.78)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.035);
+    canvas.drawLine(
+      Offset(rect.left + s * 0.12, rect.top + s * 0.10),
+      Offset(rect.right - s * 0.12, rect.top + s * 0.10),
+      Paint()..color = Colors.white.withOpacity(0.32)..strokeWidth = s * 0.025,
     );
   }
 
@@ -1140,22 +1148,32 @@ class BoardPainter extends CustomPainter {
     int col,
     Color color,
   ) {
-    canvas.drawRect(
-      Rect.fromLTWH(col * s, row * s, 6 * s, 6 * s),
-      Paint()..color = color,
-    );
+    final zone = Rect.fromLTWH(col * s, row * s, 6 * s, 6 * s);
+    final zoneR = RRect.fromRectAndRadius(zone, Radius.circular(s * 0.20));
+    canvas.drawRRect(zoneR, Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color.lerp(color, Colors.white, 0.22)!, color,
+          Color.lerp(color, Colors.black, 0.24)!],
+      ).createShader(zone));
+    canvas.drawRRect(zoneR, Paint()
+      ..color = Colors.white.withOpacity(0.82)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.09);
 
+    final pad = Rect.fromLTWH((col + 0.72) * s, (row + 0.72) * s,
+        4.56 * s, 4.56 * s);
+    final padR = RRect.fromRectAndRadius(pad, Radius.circular(s * 0.28));
+    canvas.drawRRect(padR, Paint()..color = const Color(0xFFFCFBF5));
+    canvas.drawRRect(padR, Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.07);
+    final inner = pad.deflate(s * 0.13);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          (col + 1) * s,
-          (row + 1) * s,
-          4 * s,
-          4 * s,
-        ),
-        Radius.circular(s * 0.2),
-      ),
-      Paint()..color = const Color(0xFFFFFDF7),
+      RRect.fromRectAndRadius(inner, Radius.circular(s * 0.20)),
+      Paint()..color = Color.lerp(color, Colors.white, 0.88)!,
     );
 
     const positions = [
@@ -1190,10 +1208,21 @@ class BoardPainter extends CustomPainter {
     final s = size.width / 15;
     final stacks = buildTokenStacks(game);
 
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFF182235),
-    );
+    final boardRect = Offset.zero & size;
+    canvas.drawRect(boardRect, Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF24334A), Color(0xFF111B2B), Color(0xFF26364B)],
+      ).createShader(boardRect));
+    canvas.drawRect(boardRect.deflate(s * 0.08), Paint()
+      ..color = gold.withOpacity(0.38)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.07);
+    canvas.drawRect(boardRect.deflate(s * 0.19), Paint()
+      ..color = Colors.white.withOpacity(0.10)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.025);
 
     home(canvas, s, 0, 0, playerColors[0]);
     home(canvas, s, 0, 9, playerColors[1]);
@@ -1241,6 +1270,14 @@ class BoardPainter extends CustomPainter {
     }
 
     final center = Offset(7.5 * s, 7.5 * s);
+    canvas.drawCircle(center, s * 2.02,
+      Paint()..color = const Color(0xFF101827));
+    canvas.drawCircle(center, s * 1.93,
+      Paint()..color = gold.withOpacity(0.95));
+    canvas.drawCircle(center, s * 1.82,
+      Paint()..color = const Color(0xFFFFFDF7));
+    canvas.drawCircle(center, s * 1.70,
+      Paint()..color = const Color(0xFFE8E5D9));
 
     final triangles = [
       [Offset(6*s,6*s), Offset(9*s,6*s), playerColors[0]],
@@ -1323,23 +1360,23 @@ class BoardPainter extends CustomPainter {
 
         canvas.drawCircle(
           pos,
-          s * 0.29,
-          Paint()..color = playerColors[p],
+          s * 0.31,
+          Paint()..shader = RadialGradient(
+            center: const Alignment(-0.35, -0.42),
+            colors: [Color.lerp(playerColors[p], Colors.white, 0.58)!,
+              playerColors[p], Color.lerp(playerColors[p], Colors.black, 0.30)!],
+          ).createShader(Rect.fromCircle(center: pos, radius: s * 0.31)),
         );
-
         canvas.drawCircle(
           pos,
-          s * 0.20,
-          Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.4,
+          s * 0.25,
+          Paint()..color = Colors.white.withOpacity(0.20)
+            ..style = PaintingStyle.stroke..strokeWidth = s * 0.035,
         );
-
         canvas.drawCircle(
-          pos,
-          s * 0.08,
-          Paint()..color = Colors.white,
+          pos + Offset(-s * 0.075, -s * 0.09),
+          s * 0.055,
+          Paint()..color = Colors.white.withOpacity(0.68),
         );
       }
     }
@@ -1349,7 +1386,14 @@ class BoardPainter extends CustomPainter {
       Paint()
         ..color = gold
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
+        ..strokeWidth = s * 0.12,
+    );
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..color = Colors.white.withOpacity(0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.025,
     );
   }
 

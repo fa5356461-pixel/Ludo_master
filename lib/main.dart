@@ -420,14 +420,15 @@ class _LobbyPatternPainter extends CustomPainter {
   const _LobbyPatternPainter();
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withOpacity(.035);
-    const step = 46.0;
+    const step = 74.0;
     for (double y = -step; y < size.height + step; y += step) {
       for (double x = -step; x < size.width + step; x += step) {
-        final path = Path()
-          ..moveTo(x, y - step / 2)..lineTo(x + step / 2, y)
-          ..lineTo(x, y + step / 2)..lineTo(x - step / 2, y)..close();
-        canvas.drawPath(path, paint);
+        final shade = ((x / step).floor() + (y / step).floor()).isEven;
+        final paint = Paint()..color = (shade ? const Color(0xFF79B9FF) : const Color(0xFF061F59)).withOpacity(.10);
+        final a = Path()..moveTo(x, y)..lineTo(x + step, y)..lineTo(x, y + step)..close();
+        final b = Path()..moveTo(x + step, y)..lineTo(x + step, y + step)..lineTo(x, y + step)..close();
+        canvas.drawPath(a, paint);
+        canvas.drawPath(b, Paint()..color = (shade ? const Color(0xFF061F59) : const Color(0xFF79B9FF)).withOpacity(.075));
       }
     }
   }
@@ -556,14 +557,18 @@ class _GamePageState extends State<GamePage> {
     final reverse = index == 2 || index == 1;
     final avatar = Container(
       width: 54,
-      height: 54,
+      height: 43,
       decoration: BoxDecoration(
-        color: const Color(0xFFB9D7F4),
-        borderRadius: BorderRadius.circular(7),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [Color.lerp(playerColors[index], Colors.white, .72)!, Color.lerp(playerColors[index], Colors.white, .25)!],
+        ),
+        shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 2),
+        boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4, offset: Offset(0, 2))],
       ),
       child: Center(child: Text(playerNames[index][0],
-        style: TextStyle(color: playerColors[index], fontSize: 27, fontWeight: FontWeight.w900))),
+        style: TextStyle(color: playerColors[index], fontSize: 23, fontWeight: FontWeight.w900))),
     );
     final dice = DiceWidget(
       player: index,
@@ -572,15 +577,15 @@ class _GamePageState extends State<GamePage> {
       hideFace: rollingDicePlayer != null && rollingDicePlayer != index,
       onRollingChanged: (rolling) => setDiceRolling(index, rolling),
       onRoll: rollDice,
-      size: 54,
+      size: 45,
     );
     return Expanded(
       child: Container(
-        height: 101,
+        height: 76,
         margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-        padding: const EdgeInsets.all(7),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
         decoration: BoxDecoration(
-          color: const Color(0xFF183B7B),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2868B8), Color(0xFF123A7D)]),
           borderRadius: BorderRadius.circular(7),
           border: Border.all(color: active ? const Color(0xFFFFD34E) : const Color(0xFF537AB8), width: active ? 2 : 1),
           boxShadow: active ? [BoxShadow(color: gold.withOpacity(.28), blurRadius: 8)] : [],
@@ -593,18 +598,18 @@ class _GamePageState extends State<GamePage> {
                 children: reverse ? [dice, avatar] : [avatar, dice],
               ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 2),
             Row(
               children: [
                 Expanded(child: Text(
                   widget.practiceMode && index > 0 ? '${playerNames[index]} CPU' : (index == 0 ? 'You' : 'Player ${index + 1}'),
                   maxLines: 1, overflow: TextOverflow.ellipsis,
                   textAlign: reverse ? TextAlign.right : TextAlign.left,
-                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700),
                 )),
                 const SizedBox(width: 4),
                 ...List.generate(4, (i) => Container(
-                  width: 6, height: 6, margin: const EdgeInsets.only(left: 2),
+                  width: 5, height: 5, margin: const EdgeInsets.only(left: 2),
                   decoration: BoxDecoration(shape: BoxShape.circle,
                     color: i < completed ? playerColors[index] : const Color(0xFF66758E)),
                 )),
@@ -621,12 +626,51 @@ class _GamePageState extends State<GamePage> {
     return Scaffold(
       backgroundColor: const Color(0xFF0A1D45),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF164A9B),
+        backgroundColor: const Color(0xFF1760B7),
         foregroundColor: Colors.white,
-        elevation: 0,
-        title: Text(widget.practiceMode ? 'PRACTICE MODE' : 'LUDO MASTER', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+        elevation: 2,
+        leading: PopupMenuButton<String>(
+          icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 27),
+          onSelected: (value) {
+            if (value == 'reset') resetGame();
+            if (value == 'home') Navigator.pop(context);
+          },
+          itemBuilder: (context) => const [
+            PopupMenuItem(value: 'reset', child: Text('New game')),
+            PopupMenuItem(value: 'home', child: Text('Back to lobby')),
+          ],
+        ),
+        centerTitle: true,
+        title: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0C397D),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFFFD45B), width: 1.2),
+          ),
+          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.monetization_on_rounded, color: Color(0xFFFFD45B), size: 19),
+            SizedBox(width: 6),
+            Text('1,250', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
+          ]),
+        ),
         actions: [
-          IconButton(onPressed: resetGame, icon: const Icon(Icons.refresh_rounded, color: gold), tooltip: 'New game'),
+          IconButton(
+            tooltip: 'Help',
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => AlertDialog(
+                backgroundColor: const Color(0xFF172C5B),
+                title: const Text('How to play', style: TextStyle(color: gold)),
+                content: const Text(
+                  'Roll a six to bring a token out of base. Move all four tokens to the center to win. Safe squares protect tokens from capture.',
+                  style: TextStyle(color: Colors.white),
+                ),
+                actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('GOT IT'))],
+              ),
+            ),
+            icon: const Icon(Icons.help_outline_rounded, color: Colors.white, size: 25),
+          ),
         ],
       ),
       body: Container(

@@ -16,7 +16,7 @@ const playerColors = [
 ];
 
 const playerNames = ['RED', 'BLUE', 'YELLOW', 'GREEN'];
-const offsets = [39, 26, 13, 0];
+const offsets = [0, 39, 26, 13];
 
 const route = <List<int>>[
   [6,1],[6,2],[6,3],[6,4],[6,5],
@@ -1243,7 +1243,7 @@ class BoardPainter extends CustomPainter {
     for (int p = 0; p < 4; p++) {
       final start = route[offsets[p]];
       cell(canvas, s, start[0], start[1], playerColors[p]);
-      const arrows = ['↑', '←', '↓', '→'];
+      const arrows = ['→', '↑', '←', '↓'];
       final arrow = TextPainter(
         text: TextSpan(
           text: arrows[p],
@@ -1290,6 +1290,7 @@ class BoardPainter extends CustomPainter {
     }
 
     final centerRect = Rect.fromLTWH(6 * s, 6 * s, 3 * s, 3 * s);
+    final center = Offset(7.5 * s, 7.5 * s);
     final centerRRect = RRect.fromRectAndRadius(
       centerRect.deflate(s * 0.035), Radius.circular(s * 0.08));
     canvas.drawRRect(centerRRect, Paint()..color = const Color(0xFF101827));

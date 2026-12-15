@@ -1038,7 +1038,7 @@ Offset tokenPosition(
   double cell,
 ) {
   const bases = [
-    [9, 0], [9, 9], [0, 9], [0, 0],
+    [0, 0], [9, 0], [9, 9], [0, 9],
   ];
 
   const homes = [

@@ -16,7 +16,7 @@ const playerColors = [
 ];
 
 const playerNames = ['RED', 'BLUE', 'YELLOW', 'GREEN'];
-const offsets = [0, 13, 26, 39];
+const offsets = [39, 26, 13, 0];
 
 const route = <List<int>>[
   [6,1],[6,2],[6,3],[6,4],[6,5],
@@ -596,7 +596,7 @@ class _GamePageState extends State<GamePage> {
         child: SafeArea(
           child: Column(children: [
             const SizedBox(height: 5),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(0), playerCard(1)])),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(3), playerCard(2)])),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Container(
@@ -614,7 +614,7 @@ class _GamePageState extends State<GamePage> {
                 ),
               ),
             ),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(3), playerCard(2)])),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(0), playerCard(1)])),
             const Padding(
               padding: EdgeInsets.only(top: 5, bottom: 8),
               child: Text('ROLL YOUR DICE  •  TAP A GLOWING TOKEN TO MOVE', style: TextStyle(color: Colors.white54, fontSize: 8, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
@@ -1038,7 +1038,7 @@ Offset tokenPosition(
   double cell,
 ) {
   const bases = [
-    [0, 0], [0, 9], [9, 9], [9, 0],
+    [9, 0], [9, 9], [0, 9], [0, 0],
   ];
 
   const homes = [
@@ -1224,20 +1224,20 @@ class BoardPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = s * 0.025);
 
-    home(canvas, s, 0, 0, playerColors[0]);
-    home(canvas, s, 0, 9, playerColors[1]);
-    home(canvas, s, 9, 9, playerColors[2]);
-    home(canvas, s, 9, 0, playerColors[3]);
+    home(canvas, s, 0, 0, playerColors[3]); // Green: top-left
+    home(canvas, s, 0, 9, playerColors[2]); // Yellow: top-right
+    home(canvas, s, 9, 0, playerColors[0]); // Red: bottom-left
+    home(canvas, s, 9, 9, playerColors[1]); // Blue: bottom-right
 
     for (final p in route) {
       cell(canvas, s, p[0], p[1], const Color(0xFFFFFDF7));
     }
 
     for (int i = 1; i <= 5; i++) {
-      cell(canvas, s, 7, i, playerColors[0]);
-      cell(canvas, s, i, 7, playerColors[1]);
-      cell(canvas, s, 7, 14 - i, playerColors[2]);
-      cell(canvas, s, 14 - i, 7, playerColors[3]);
+      cell(canvas, s, 14 - i, 7, playerColors[0]); // Red: bottom
+      cell(canvas, s, 7, 14 - i, playerColors[1]); // Blue: right
+      cell(canvas, s, i, 7, playerColors[2]); // Yellow: top
+      cell(canvas, s, 7, i, playerColors[3]); // Green: left
     }
 
     for (int p = 0; p < 4; p++) {
@@ -1352,32 +1352,41 @@ class BoardPainter extends CustomPainter {
           );
         }
 
-        canvas.drawCircle(
-          pos + Offset(0, s * 0.035),
-          s * 0.34,
-          Paint()..color = Colors.black54,
-        );
-
-        canvas.drawCircle(
-          pos,
-          s * 0.31,
-          Paint()..shader = RadialGradient(
-            center: const Alignment(-0.35, -0.42),
-            colors: [Color.lerp(playerColors[p], Colors.white, 0.58)!,
-              playerColors[p], Color.lerp(playerColors[p], Colors.black, 0.30)!],
-          ).createShader(Rect.fromCircle(center: pos, radius: s * 0.31)),
-        );
-        canvas.drawCircle(
-          pos,
-          s * 0.25,
-          Paint()..color = Colors.white.withOpacity(0.20)
-            ..style = PaintingStyle.stroke..strokeWidth = s * 0.035,
-        );
-        canvas.drawCircle(
-          pos + Offset(-s * 0.075, -s * 0.09),
-          s * 0.055,
-          Paint()..color = Colors.white.withOpacity(0.68),
-        );
+        final tokenPath = Path()
+          ..moveTo(pos.dx, pos.dy + s * 0.39)
+          ..cubicTo(pos.dx - s * 0.10, pos.dy + s * 0.20,
+              pos.dx - s * 0.34, pos.dy - s * 0.02,
+              pos.dx - s * 0.29, pos.dy - s * 0.20)
+          ..cubicTo(pos.dx - s * 0.24, pos.dy - s * 0.48,
+              pos.dx + s * 0.24, pos.dy - s * 0.48,
+              pos.dx + s * 0.29, pos.dy - s * 0.20)
+          ..cubicTo(pos.dx + s * 0.34, pos.dy - s * 0.02,
+              pos.dx + s * 0.10, pos.dy + s * 0.20,
+              pos.dx, pos.dy + s * 0.39)
+          ..close();
+        canvas.drawShadow(tokenPath, Colors.black.withOpacity(0.55), s * 0.10, true);
+        canvas.drawPath(tokenPath, Paint()..color = const Color(0xFFEAF0F7));
+        final innerToken = Path()
+          ..moveTo(pos.dx, pos.dy + s * 0.30)
+          ..cubicTo(pos.dx - s * 0.08, pos.dy + s * 0.14,
+              pos.dx - s * 0.25, pos.dy - s * 0.03,
+              pos.dx - s * 0.22, pos.dy - s * 0.19)
+          ..cubicTo(pos.dx - s * 0.18, pos.dy - s * 0.39,
+              pos.dx + s * 0.18, pos.dy - s * 0.39,
+              pos.dx + s * 0.22, pos.dy - s * 0.19)
+          ..cubicTo(pos.dx + s * 0.25, pos.dy - s * 0.03,
+              pos.dx + s * 0.08, pos.dy + s * 0.14,
+              pos.dx, pos.dy + s * 0.30)
+          ..close();
+        canvas.drawPath(innerToken, Paint()..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.42),
+          colors: [Color.lerp(playerColors[p], Colors.white, 0.58)!,
+            playerColors[p], Color.lerp(playerColors[p], Colors.black, 0.30)!],
+        ).createShader(Rect.fromCircle(center: pos, radius: s * 0.34)));
+        canvas.drawCircle(pos + Offset(0, -s * 0.13), s * 0.105,
+          Paint()..color = Colors.white.withOpacity(0.92));
+        canvas.drawCircle(pos + Offset(0, -s * 0.13), s * 0.065,
+          Paint()..color = playerColors[p]);
       }
     }
 

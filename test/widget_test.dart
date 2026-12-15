@@ -33,7 +33,7 @@ void main() {
     await tester.tap(find.text('PRACTICE'));
     await tester.pumpAndSettle();
 
-    expect(find.text('PRACTICE MODE'), findsOneWidget);
+    expect(find.text('RED: Roll the dice'), findsOneWidget);
     expect(find.text('BLUE CPU'), findsOneWidget);
     expect(find.text('YELLOW CPU'), findsOneWidget);
     expect(find.text('GREEN CPU'), findsOneWidget);

@@ -446,6 +446,12 @@ class _GamePageState extends State<GamePage> {
   final LudoGame game = LudoGame();
   String message = 'RED: Roll the dice';
   bool botTurnScheduled = false;
+  int? rollingDicePlayer;
+
+  void setDiceRolling(int player, bool rolling) {
+    if (!mounted) return;
+    setState(() => rollingDicePlayer = rolling ? player : null);
+  }
 
   bool get isBotTurn => widget.practiceMode && game.turn != 0 && !game.finished;
 
@@ -547,30 +553,68 @@ class _GamePageState extends State<GamePage> {
   Widget playerCard(int index) {
     final active = game.turn == index && !game.finished;
     final completed = game.players[index].tokens.where((t) => t.finished).length;
+    final avatar = Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: playerColors[index].withOpacity(.20),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.white70, width: 1.5),
+      ),
+      child: Center(
+        child: Text(
+          playerNames[index][0],
+          style: TextStyle(color: playerColors[index], fontSize: 25, fontWeight: FontWeight.w900),
+        ),
+      ),
+    );
+    final dice = DiceWidget(
+      player: index,
+      value: game.diceValues[index],
+      enabled: active && !game.rolled && rollingDicePlayer == null,
+      hideFace: rollingDicePlayer != null && rollingDicePlayer != index,
+      onRollingChanged: (rolling) => setDiceRolling(index, rolling),
+      onRoll: rollDice,
+      size: 43,
+    );
     return Expanded(
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
         decoration: BoxDecoration(
-          color: active ? playerColors[index].withOpacity(.22) : const Color(0xFF142D60),
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: active ? gold : Colors.white24, width: active ? 2 : 1),
-          boxShadow: active ? [BoxShadow(color: gold.withOpacity(.15), blurRadius: 12)] : [],
+          color: active ? const Color(0xFF234D91) : const Color(0xFF17366F),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: active ? const Color(0xFFFFC84A) : const Color(0xFF6F91C8), width: active ? 2 : 1),
+          boxShadow: active ? [BoxShadow(color: gold.withOpacity(.24), blurRadius: 9)] : [],
         ),
-        child: Row(children: [
-          Container(width: 34, height: 34, decoration: BoxDecoration(
-            shape: BoxShape.circle, color: playerColors[index],
-            border: Border.all(color: Colors.white, width: 1.5),
-          ), child: Center(child: Text(playerNames[index][0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)))),
-          const SizedBox(width: 7),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(widget.practiceMode && index > 0 ? '${playerNames[index]} CPU' : playerNames[index], maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: playerColors[index], fontSize: 10, fontWeight: FontWeight.w900)),
-            Text('$completed / 4 HOME', style: const TextStyle(color: Colors.white70, fontSize: 9)),
-          ])),
-          if (active) const Icon(Icons.circle, color: gold, size: 8),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: index == 3 || index == 2
+                  ? [dice, avatar]
+                  : [avatar, dice],
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.practiceMode && index > 0 ? '${playerNames[index]} CPU' : '${playerNames[index]}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: index == 3 || index == 2 ? TextAlign.right : TextAlign.left,
+                    style: TextStyle(color: playerColors[index], fontSize: 10, fontWeight: FontWeight.w900),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text('$completed/4', style: const TextStyle(color: Colors.white70, fontSize: 9)),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -717,7 +761,7 @@ class _LudoBoardState extends State<LudoBoard>
         final size = min(constraints.maxWidth, constraints.maxHeight);
         final game = widget.game;
 
-        final boardSize = size * 0.76;
+        final boardSize = size * 0.97;
         final boardInset = (size - boardSize) / 2;
 
         return SizedBox(
@@ -788,10 +832,6 @@ class _LudoBoardState extends State<LudoBoard>
                   ),
                 ),
               ),
-              _positionDice(0, size),
-              _positionDice(1, size),
-              _positionDice(2, size),
-              _positionDice(3, size),
             ],
           ),
         );

@@ -596,7 +596,7 @@ class _GamePageState extends State<GamePage> {
         child: SafeArea(
           child: Column(children: [
             const SizedBox(height: 5),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(3), playerCard(2)])),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(0), playerCard(3)])),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Container(
@@ -614,7 +614,7 @@ class _GamePageState extends State<GamePage> {
                 ),
               ),
             ),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(0), playerCard(1)])),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: Row(children: [playerCard(1), playerCard(2)])),
             const Padding(
               padding: EdgeInsets.only(top: 5, bottom: 8),
               child: Text('ROLL YOUR DICE  •  TAP A GLOWING TOKEN TO MOVE', style: TextStyle(color: Colors.white54, fontSize: 8, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
@@ -798,10 +798,10 @@ class _LudoBoardState extends State<LudoBoard>
     final game = widget.game;
 
     final positions = [
-      const [0.015, -1.0, -1.0, 0.015], // Red bottom-left
-      const [-1.0, -1.0, 0.015, 0.015], // Blue bottom-right
-      const [-1.0, 0.015, 0.015, -1.0], // Yellow top-right
-      const [0.015, 0.015, -1.0, -1.0], // Green top-left
+      const [0.015, 0.015, -1.0, -1.0], // Red top-left
+      const [0.015, -1.0, -1.0, 0.015], // Blue bottom-left
+      const [-1.0, -1.0, 0.015, 0.015], // Yellow bottom-right
+      const [-1.0, 0.015, 0.015, -1.0], // Green top-right
     ];
     final p = positions[player];
     final active = game.turn == player && !game.finished;
@@ -1085,9 +1085,9 @@ Offset tokenPosition(
 
   final lanes = [
     [7.0, 1.0 + lane],
-    [1.0 + lane, 7.0],
-    [7.0, 13.0 - lane],
     [13.0 - lane, 7.0],
+    [7.0, 13.0 - lane],
+    [1.0 + lane, 7.0],
   ];
 
   return Offset(
@@ -1213,31 +1213,31 @@ class BoardPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF24334A), Color(0xFF111B2B), Color(0xFF26364B)],
+        colors: [Color(0xFFFFFDF7), Color(0xFFF4F0E7), Color(0xFFFFFFFF)],
       ).createShader(boardRect));
     canvas.drawRect(boardRect.deflate(s * 0.08), Paint()
-      ..color = gold.withOpacity(0.38)
+      ..color = const Color(0xFFFF8A32)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.07);
+      ..strokeWidth = s * 0.12);
     canvas.drawRect(boardRect.deflate(s * 0.19), Paint()
       ..color = Colors.white.withOpacity(0.10)
       ..style = PaintingStyle.stroke
       ..strokeWidth = s * 0.025);
 
-    home(canvas, s, 0, 0, playerColors[3]); // Green: top-left
-    home(canvas, s, 0, 9, playerColors[2]); // Yellow: top-right
-    home(canvas, s, 9, 0, playerColors[0]); // Red: bottom-left
-    home(canvas, s, 9, 9, playerColors[1]); // Blue: bottom-right
+    home(canvas, s, 0, 0, playerColors[0]); // Red: top-left
+    home(canvas, s, 0, 9, playerColors[3]); // Green: top-right
+    home(canvas, s, 9, 0, playerColors[1]); // Blue: bottom-left
+    home(canvas, s, 9, 9, playerColors[2]); // Yellow: bottom-right
 
     for (final p in route) {
       cell(canvas, s, p[0], p[1], const Color(0xFFFFFDF7));
     }
 
     for (int i = 1; i <= 5; i++) {
-      cell(canvas, s, 14 - i, 7, playerColors[0]); // Red: bottom
-      cell(canvas, s, 7, 14 - i, playerColors[1]); // Blue: right
-      cell(canvas, s, i, 7, playerColors[2]); // Yellow: top
-      cell(canvas, s, 7, i, playerColors[3]); // Green: left
+      cell(canvas, s, 7, i, playerColors[0]); // Red: left
+      cell(canvas, s, 14 - i, 7, playerColors[1]); // Blue: bottom
+      cell(canvas, s, 7, 14 - i, playerColors[2]); // Yellow: right
+      cell(canvas, s, i, 7, playerColors[3]); // Green: top
     }
 
     for (int p = 0; p < 4; p++) {
@@ -1299,10 +1299,10 @@ class BoardPainter extends CustomPainter {
       Paint()..color = const Color(0xFFFFFDF7));
 
     final triangles = [
-      [Offset(6*s,6*s), Offset(9*s,6*s), playerColors[2]], // Top: Yellow
-      [Offset(9*s,6*s), Offset(9*s,9*s), playerColors[1]], // Right: Blue
-      [Offset(9*s,9*s), Offset(6*s,9*s), playerColors[0]], // Bottom: Red
-      [Offset(6*s,9*s), Offset(6*s,6*s), playerColors[3]], // Left: Green
+      [Offset(6*s,6*s), Offset(9*s,6*s), playerColors[3]], // Top: Green
+      [Offset(9*s,6*s), Offset(9*s,9*s), playerColors[2]], // Right: Yellow
+      [Offset(9*s,9*s), Offset(6*s,9*s), playerColors[1]], // Bottom: Blue
+      [Offset(6*s,9*s), Offset(6*s,6*s), playerColors[0]], // Left: Red
     ];
 
     for (final item in triangles) {

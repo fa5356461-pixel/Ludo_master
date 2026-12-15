@@ -798,10 +798,10 @@ class _LudoBoardState extends State<LudoBoard>
     final game = widget.game;
 
     final positions = [
-      const [0.015, 0.015, -1.0, -1.0],
-      const [-1.0, 0.015, 0.015, -1.0],
-      const [-1.0, -1.0, 0.015, 0.015],
-      const [0.015, -1.0, -1.0, 0.015],
+      const [0.015, -1.0, -1.0, 0.015], // Red bottom-left
+      const [-1.0, -1.0, 0.015, 0.015], // Blue bottom-right
+      const [-1.0, 0.015, 0.015, -1.0], // Yellow top-right
+      const [0.015, 0.015, -1.0, -1.0], // Green top-left
     ];
     final p = positions[player];
     final active = game.turn == player && !game.finished;
@@ -1280,10 +1280,10 @@ class BoardPainter extends CustomPainter {
       Paint()..color = const Color(0xFFE8E5D9));
 
     final triangles = [
-      [Offset(6*s,6*s), Offset(9*s,6*s), playerColors[0]],
-      [Offset(9*s,6*s), Offset(9*s,9*s), playerColors[1]],
-      [Offset(9*s,9*s), Offset(6*s,9*s), playerColors[2]],
-      [Offset(6*s,9*s), Offset(6*s,6*s), playerColors[3]],
+      [Offset(6*s,6*s), Offset(9*s,6*s), playerColors[2]], // Top: Yellow
+      [Offset(9*s,6*s), Offset(9*s,9*s), playerColors[1]], // Right: Blue
+      [Offset(9*s,9*s), Offset(6*s,9*s), playerColors[0]], // Bottom: Red
+      [Offset(6*s,9*s), Offset(6*s,6*s), playerColors[3]], // Left: Green
     ];
 
     for (final item in triangles) {

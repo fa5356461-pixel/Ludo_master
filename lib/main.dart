@@ -561,11 +561,6 @@ class _GamePageState extends State<GamePage> {
         color: const Color(0xFFB9D7F4),
         borderRadius: BorderRadius.circular(7),
         border: Border.all(color: Colors.white, width: 2),
-        image: const DecorationImage(
-          image: AssetImage('assets/player_avatar_placeholder.png'),
-          fit: BoxFit.cover,
-          onError: null,
-        ),
       ),
       child: Center(child: Text(playerNames[index][0],
         style: TextStyle(color: playerColors[index], fontSize: 27, fontWeight: FontWeight.w900))),

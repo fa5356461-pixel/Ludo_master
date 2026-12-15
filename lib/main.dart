@@ -1289,15 +1289,14 @@ class BoardPainter extends CustomPainter {
       );
     }
 
-    final center = Offset(7.5 * s, 7.5 * s);
-    canvas.drawCircle(center, s * 2.02,
-      Paint()..color = const Color(0xFF101827));
-    canvas.drawCircle(center, s * 1.93,
-      Paint()..color = gold.withOpacity(0.95));
-    canvas.drawCircle(center, s * 1.82,
+    final centerRect = Rect.fromLTWH(6 * s, 6 * s, 3 * s, 3 * s);
+    final centerRRect = RRect.fromRectAndRadius(
+      centerRect.deflate(s * 0.035), Radius.circular(s * 0.08));
+    canvas.drawRRect(centerRRect, Paint()..color = const Color(0xFF101827));
+    canvas.drawRRect(centerRRect.deflate(s * 0.045),
+      Paint()..color = gold.withOpacity(0.98));
+    canvas.drawRRect(centerRRect.deflate(s * 0.105),
       Paint()..color = const Color(0xFFFFFDF7));
-    canvas.drawCircle(center, s * 1.70,
-      Paint()..color = const Color(0xFFE8E5D9));
 
     final triangles = [
       [Offset(6*s,6*s), Offset(9*s,6*s), playerColors[2]], // Top: Yellow

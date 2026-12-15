@@ -1243,6 +1243,26 @@ class BoardPainter extends CustomPainter {
     for (int p = 0; p < 4; p++) {
       final start = route[offsets[p]];
       cell(canvas, s, start[0], start[1], playerColors[p]);
+      const arrows = ['↑', '←', '↓', '→'];
+      final arrow = TextPainter(
+        text: TextSpan(
+          text: arrows[p],
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: s * 0.58,
+            fontWeight: FontWeight.w900,
+            shadows: const [Shadow(color: Colors.black54, blurRadius: 2)],
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      arrow.paint(
+        canvas,
+        Offset(
+          (start[1] + 0.5) * s - arrow.width / 2,
+          (start[0] + 0.5) * s - arrow.height / 2,
+        ),
+      );
     }
 
     for (final index in [8, 21, 34, 47]) {
